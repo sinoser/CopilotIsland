@@ -1,0 +1,305 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:CopilotIsland.App.Converters"
+                    xmlns:viewModels="clr-namespace:CopilotIsland.App.ViewModels"
+                    xmlns:core="clr-namespace:CopilotIsland.Core;assembly=CopilotIsland.Core">
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    <converters:SourceInitialConverter x:Key="SourceInitialConverter" />
+    <converters:SourceIconConverter x:Key="SourceIconConverter" />
+    <converters:SourceIconVisibilityConverter x:Key="SourceIconVisibilityConverter" />
+    <converters:SourceIconFallbackVisibilityConverter x:Key="SourceIconFallbackVisibilityConverter" />
+    <converters:QuestionOptionMarkConverter x:Key="QuestionOptionMarkConverter" />
+
+    <Style x:Key="ExpandedOnlyVisibility" TargetType="FrameworkElement">
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Surface.Kind}" Value="{x:Static core:IslandSurfaceKind.SessionList}">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Surface.Kind}" Value="{x:Static core:IslandSurfaceKind.ApprovalCard}">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Surface.Kind}" Value="{x:Static core:IslandSurfaceKind.QuestionCard}">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Surface.Kind}" Value="{x:Static core:IslandSurfaceKind.CompletionCard}">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="SessionListVisibility" TargetType="FrameworkElement">
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Surface.Kind}" Value="{x:Static core:IslandSurfaceKind.SessionList}">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ApprovalVisibility" TargetType="FrameworkElement">
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Surface.Kind}" Value="{x:Static core:IslandSurfaceKind.ApprovalCard}">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="QuestionVisibility" TargetType="FrameworkElement">
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Surface.Kind}" Value="{x:Static core:IslandSurfaceKind.QuestionCard}">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="CompletionVisibility" TargetType="FrameworkElement">
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Surface.Kind}" Value="{x:Static core:IslandSurfaceKind.CompletionCard}">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="SessionCardStyle" TargetType="Border">
+        <Setter Property="Width" Value="608" />
+        <Setter Property="Background" Value="{StaticResource IslandCardBrush}" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="Margin" Value="6,0,6,7" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource IslandCardHoverBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PromptButtonStyle" TargetType="Button">
+        <Setter Property="MinWidth" Value="72" />
+        <Setter Property="Height" Value="27" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontFamily" Value="{StaticResource IslandMonoFont}" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
+        <Setter Property="Background" Value="#22FFFFFF" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="StatusBadgeStyle" TargetType="Border">
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="SettingsLabelText" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,14,9" />
+        <Setter Property="FontFamily" Value="{StaticResource IslandMonoFont}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{StaticResource IslandDimTextBrush}" />
+    </Style>
+
+    <Style x:Key="SettingsValueText" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,0,9" />
+        <Setter Property="FontFamily" Value="{StaticResource IslandMonoFont}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
+    </Style>
+
+    <DataTemplate x:Key="SourceBadgeTemplate">
+        <Border Width="26"
+                Height="26"
+                Background="#101010"
+                BorderBrush="#30FFFFFF"
+                BorderThickness="1"
+                CornerRadius="4">
+            <Grid>
+                <Image Source="{Binding Source, Converter={StaticResource SourceIconConverter}}"
+                       Visibility="{Binding Source, Converter={StaticResource SourceIconVisibilityConverter}}"
+                       Width="18"
+                       Height="18"
+                       RenderOptions.BitmapScalingMode="NearestNeighbor"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Source, Converter={StaticResource SourceInitialConverter}}"
+                           Visibility="{Binding Source, Converter={StaticResource SourceIconFallbackVisibilityConverter}}"
+                           FontFamily="{StaticResource IslandMonoFont}"
+                           FontSize="14"
+                           FontWeight="Black"
+                           Foreground="{StaticResource IslandOrangeBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="SessionRowTemplate" DataType="{x:Type core:SessionSnapshot}">
+        <Border Style="{StaticResource SessionCardStyle}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="34" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ContentControl Grid.Column="0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Content="{Binding}"
+                                ContentTemplate="{StaticResource SourceBadgeTemplate}" />
+
+                <StackPanel Grid.Column="1" Margin="2,0,14,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding DisplayName}"
+                                   FontFamily="{StaticResource IslandMonoFont}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource IslandTextBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Source}"
+                                   Margin="8,0,0,0"
+                                   FontFamily="{StaticResource IslandMonoFont}"
+                                   FontSize="9"
+                                   Foreground="{StaticResource IslandDimTextBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding RecentMessages}" Margin="0,5,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type core:ChatMessage}">
+                                <Grid Margin="0,0,0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text=">"
+                                               FontFamily="{StaticResource IslandMonoFont}"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource IslandGreenBrush}" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Text}"
+                                               FontFamily="{StaticResource IslandMonoFont}"
+                                               FontSize="10"
+                                               Foreground="{StaticResource IslandMutedTextBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxHeight="16" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock Text="$"
+                                   FontFamily="{StaticResource IslandMonoFont}"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource IslandOrangeBrush}" />
+                        <TextBlock Text="{Binding ActivityLabel}"
+                                   Margin="5,0,0,0"
+                                   FontFamily="{StaticResource IslandMonoFont}"
+                                   FontSize="10"
+                                   Foreground="{StaticResource IslandMutedTextBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2"
+                            Width="96"
+                            HorizontalAlignment="Right"
+                            ClipToBounds="True">
+                    <Border Style="{StaticResource StatusBadgeStyle}" Background="#1C66FF80">
+                        <TextBlock Text="{Binding StatusLabel}"
+                                   FontFamily="{StaticResource IslandMonoFont}"
+                                   FontSize="9"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource IslandGreenBrush}"
+                                   HorizontalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Border>
+                    <TextBlock Text="{Binding Model}"
+                               Margin="0,7,0,0"
+                               FontFamily="{StaticResource IslandMonoFont}"
+                               FontSize="9"
+                               Foreground="{StaticResource IslandDimTextBrush}"
+                               HorizontalAlignment="Right"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="QuestionOptionTemplate" DataType="{x:Type viewModels:QuestionOptionViewModel}">
+        <Button Command="{Binding DataContext.ToggleQuestionOptionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                CommandParameter="{Binding}"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="0"
+                Margin="0,0,0,6"
+                HorizontalContentAlignment="Stretch"
+                Cursor="Hand">
+            <Border Background="#1200D7FF"
+                    BorderBrush="#336EDCF7"
+                    BorderThickness="1"
+                    CornerRadius="7"
+                    Padding="10,8">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="#1200D7FF" />
+                        <Setter Property="BorderBrush" Value="#336EDCF7" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="Background" Value="#2A6EDCF7" />
+                                <Setter Property="BorderBrush" Value="{StaticResource IslandCyanBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="18" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding IsSelected, Converter={StaticResource QuestionOptionMarkConverter}}"
+                               FontFamily="{StaticResource IslandMonoFont}"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource IslandCyanBrush}"
+                               VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding Label}"
+                                   FontFamily="{StaticResource IslandMonoFont}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource IslandCyanBrush}" />
+                        <TextBlock Text="{Binding Description}"
+                                   Margin="0,3,0,0"
+                                   FontFamily="{StaticResource IslandMonoFont}"
+                                   FontSize="10"
+                                   Foreground="{StaticResource IslandMutedTextBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Button>
+    </DataTemplate>
+</ResourceDictionary>

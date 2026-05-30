@@ -1,0 +1,106 @@
+<UserControl x:Class="CopilotIsland.App.Views.CompactStripView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="7,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Width="25"
+                    Height="25"
+                    CornerRadius="4"
+                    Background="#101010"
+                    BorderBrush="#2DFFFFFF"
+                    BorderThickness="1">
+                <Grid>
+                    <Image Source="{Binding CompactSource, Converter={StaticResource SourceIconConverter}}"
+                           Visibility="{Binding CompactSource, Converter={StaticResource SourceIconVisibilityConverter}}"
+                           Width="18"
+                           Height="18"
+                           RenderOptions.BitmapScalingMode="NearestNeighbor"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding CompactSource, Converter={StaticResource SourceInitialConverter}}"
+                               Visibility="{Binding CompactSource, Converter={StaticResource SourceIconFallbackVisibilityConverter}}"
+                               FontFamily="{StaticResource IslandMonoFont}"
+                               FontSize="13"
+                               FontWeight="Black"
+                               Foreground="{StaticResource IslandOrangeBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+            <StackPanel Margin="7,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="CompactTitleText"
+                           Text="{Binding CompactTitle}"
+                           FontFamily="{StaticResource IslandMonoFont}"
+                           FontSize="10"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource IslandGreenBrush}"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="145" />
+                <TextBlock x:Name="CompactDetailText"
+                           Text="{Binding CompactDetail}"
+                           FontFamily="{StaticResource IslandMonoFont}"
+                           FontSize="9"
+                           Foreground="{StaticResource IslandDimTextBrush}"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="145" />
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    MaxWidth="112"
+                    Style="{StaticResource ExpandedOnlyVisibility}">
+            <Border Background="#14FFFFFF" Padding="7,4" CornerRadius="1">
+                <TextBlock Text="ALL"
+                           FontFamily="{StaticResource IslandMonoFont}"
+                           FontSize="9"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource IslandGreenBrush}" />
+            </Border>
+            <Border Background="Transparent" Padding="7,4" CornerRadius="1">
+                <TextBlock Text="STA"
+                           FontFamily="{StaticResource IslandMonoFont}"
+                           FontSize="9"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource IslandDimTextBrush}" />
+            </Border>
+            <Border Background="Transparent" Padding="7,4" CornerRadius="1">
+                <TextBlock Text="CLI"
+                           FontFamily="{StaticResource IslandMonoFont}"
+                           FontSize="9"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource IslandDimTextBrush}" />
+            </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2"
+                    Width="124"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center">
+            <TextBlock FontFamily="{StaticResource IslandMonoFont}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center">
+                <Run Text="{Binding ActiveSessionCount, Mode=OneWay}" Foreground="{StaticResource IslandGreenBrush}" />
+                <Run Text="/" Foreground="{StaticResource IslandDimTextBrush}" />
+                <Run Text="{Binding TotalSessionCount, Mode=OneWay}" Foreground="{StaticResource IslandTextBrush}" />
+            </TextBlock>
+            <StackPanel Orientation="Horizontal"
+                        Margin="8,0,0,0"
+                        Style="{StaticResource ExpandedOnlyVisibility}">
+                <Button Content="S" ToolTip="Sound" Style="{StaticResource IslandIconButton}" />
+                <Button Content="G" Margin="5,0,0,0" ToolTip="Settings" Style="{StaticResource IslandIconButton}" />
+                <Button Content="Q" Margin="5,0,0,0" ToolTip="Quit" Foreground="#FFFF7777" Style="{StaticResource IslandIconButton}" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

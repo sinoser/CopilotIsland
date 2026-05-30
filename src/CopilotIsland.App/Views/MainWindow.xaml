@@ -1,0 +1,66 @@
+<Window x:Class="CopilotIsland.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:CopilotIsland.App.Views"
+        Title="Copilot Island"
+        Width="620"
+        MinWidth="1"
+        MinHeight="1"
+        SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        Topmost="True"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid x:Name="IslandRoot"
+          VerticalAlignment="Top"
+          HorizontalAlignment="Center"
+          Width="620">
+        <Border x:Name="IslandChrome"
+                Width="620"
+                MaxWidth="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=MaxWidth}"
+                Background="{StaticResource IslandBlackBrush}"
+                CornerRadius="0,0,24,24"
+                ClipToBounds="True"
+                RenderTransformOrigin="0.5,0">
+            <Border.RenderTransform>
+                <ScaleTransform x:Name="IslandChromeScale"
+                                ScaleX="1"
+                                ScaleY="1" />
+            </Border.RenderTransform>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="37" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <views:CompactStripView Grid.Row="0" />
+
+                <Line x:Name="ExpandedDivider"
+                      Grid.Row="1"
+                      X1="12"
+                      Y1="0.5"
+                      X2="608"
+                      Y2="0.5"
+                      Stroke="{StaticResource IslandDividerBrush}"
+                      StrokeThickness="0.5"
+                      StrokeDashArray="4,3"
+                      Style="{StaticResource ExpandedOnlyVisibility}" />
+
+                <StackPanel x:Name="ExpandedBody"
+                            Grid.Row="2"
+                            Margin="0,10,0,22"
+                            Style="{StaticResource ExpandedOnlyVisibility}">
+                    <views:SessionListView />
+                    <views:ApprovalCardView />
+                    <views:QuestionCardView />
+                    <views:CompletionCardView />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,309 @@
+using CopilotIsland.App.Services.Interfaces;
+using CopilotIsland.App.ViewModels;
+using CopilotIsland.Core;
+
+namespace CopilotIsland.App.Tests;
+
+public sealed class OverlayViewModelTests
+{
+    [Theory]
+    [InlineData(IslandSurfaceKind.Collapsed, 236)]
+    [InlineData(IslandSurfaceKind.Idle, 190)]
+    [InlineData(IslandSurfaceKind.SessionList, 620)]
+    [InlineData(IslandSurfaceKind.ApprovalCard, 620)]
+    [InlineData(IslandSurfaceKind.QuestionCard, 620)]
+    [InlineData(IslandSurfaceKind.CompletionCard, 620)]
+    public void PanelWidth_MatchesSurfacePresentationContract(IslandSurfaceKind surfaceKind, double expectedWidth)
+    {
+        var viewModel = CreateViewModel(new FixedIslandStateService(DesignTimeIslandState.Create(surfaceKind)));
+
+        Assert.Equal(expectedWidth, viewModel.PanelWidth);
+    }
+
+    [Fact]
+    public void Sessions_ProjectsCoreSessionDictionaryForWpfBinding()
+    {
+        var viewModel = CreateViewModel(new FixedIslandStateService(DesignTimeIslandState.Create()));
+
+        Assert.Equal(4, viewModel.Sessions.Count);
+        Assert.Equal(4, viewModel.TotalSessionCount);
+        Assert.Equal(4, viewModel.ActiveSessionCount);
+        Assert.Equal("claude-main", viewModel.ActiveSession?.ProviderSessionId);
+    }
+
+    [Fact]
+    public void ApprovalSurface_ProjectsPromptAndSessionForCardBinding()
+    {
+        var viewModel = CreateViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.ApprovalCard)));
+
+        Assert.Equal(IslandSurfaceKind.ApprovalCard, viewModel.Surface.Kind);
+        Assert.Equal("Bash", viewModel.PendingApproval?.Tool);
+        Assert.Equal("gemini-docs", viewModel.SurfaceSession?.ProviderSessionId);
+        Assert.Equal("gemini", viewModel.CompactSource);
+    }
+
+    [Fact]
+    public void StateChange_RaisesNotificationsForDerivedBindingProperties()
+    {
+        var viewModel = CreateViewModel(new FixedIslandStateService(DesignTimeIslandState.Create()));
+        var changedProperties = new List<string?>();
+        viewModel.PropertyChanged += (_, args) => changedProperties.Add(args.PropertyName);
+
+        viewModel.State = DesignTimeIslandState.Create(IslandSurfaceKind.Idle);
+
+        Assert.Contains(nameof(OverlayViewModel.State), changedProperties);
+        Assert.Contains(nameof(OverlayViewModel.Surface), changedProperties);
+        Assert.Contains(nameof(OverlayViewModel.Sessions), changedProperties);
+        Assert.Contains(nameof(OverlayViewModel.PanelWidth), changedProperties);
+        Assert.Equal(IslandSurfaceKind.Idle, viewModel.Surface.Kind);
+        Assert.Empty(viewModel.Sessions);
+    }
+
+    [Fact]
+    public void ServiceStateChanged_RefreshesViewModelState()
+    {
+        var service = new FixedIslandStateService(DesignTimeIslandState.Create());
+        var viewModel = CreateViewModel(service);
+
+        service.Apply(new SessionCompletedEvent("claude-main"));
+
+        Assert.Equal(IslandSurfaceKind.CompletionCard, viewModel.Surface.Kind);
+        Assert.Equal("claude-main", viewModel.CompletedSession?.ProviderSessionId);
+    }
+
+    [Fact]
+    public void ResolveApprovalCommand_ForwardsDecisionToCommandService()
+    {
+        var commandService = new RecordingCommandService();
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.ApprovalCard)),
+            commandService);
+
+        viewModel.ResolveApprovalCommand.Execute("Allow");
+
+        Assert.Equal("gemini-docs", commandService.ApprovalSessionId);
+        Assert.Equal(ApprovalDecision.Allow, commandService.ApprovalDecision);
+    }
+
+    [Fact]
+    public void SkipQuestionCommand_ForwardsSkippedQuestionResponse()
+    {
+        var commandService = new RecordingCommandService();
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.QuestionCard)),
+            commandService);
+
+        viewModel.SkipQuestionCommand.Execute(null);
+
+        Assert.Equal("qoder-question", commandService.QuestionSessionId);
+        Assert.True(commandService.QuestionSkipped);
+    }
+
+    [Fact]
+    public void ConfirmQuestionCommand_ForwardsSelectedOptionsAndFreeText()
+    {
+        var commandService = new RecordingCommandService();
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.QuestionCard)),
+            commandService);
+
+        viewModel.ToggleQuestionOptionCommand.Execute(viewModel.QuestionOptions[1]);
+        viewModel.QuestionFreeText = "Use the interactive path";
+        viewModel.ConfirmQuestionCommand.Execute(null);
+
+        Assert.Equal("qoder-question", commandService.QuestionSessionId);
+        Assert.Equal(["IPC first"], commandService.QuestionSelectedOptions);
+        Assert.Equal("Use the interactive path", commandService.QuestionFreeText);
+        Assert.False(commandService.QuestionSkipped);
+    }
+
+    [Fact]
+    public void ToggleQuestionOption_ForSingleChoice_ClearsOtherSelections()
+    {
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.QuestionCard)),
+            new RecordingCommandService());
+
+        viewModel.ToggleQuestionOptionCommand.Execute(viewModel.QuestionOptions[0]);
+        viewModel.ToggleQuestionOptionCommand.Execute(viewModel.QuestionOptions[2]);
+
+        Assert.False(viewModel.QuestionOptions[0].IsSelected);
+        Assert.False(viewModel.QuestionOptions[1].IsSelected);
+        Assert.True(viewModel.QuestionOptions[2].IsSelected);
+    }
+
+    [Fact]
+    public void ToggleQuestionOption_ForMultiChoice_PreservesOtherSelections()
+    {
+        var questionState = DesignTimeIslandState.Create(IslandSurfaceKind.QuestionCard) with
+        {
+            PendingQuestion = DesignTimeIslandState.Create(IslandSurfaceKind.QuestionCard).PendingQuestion! with
+            {
+                AllowsMultiple = true,
+            },
+        };
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(questionState),
+            new RecordingCommandService());
+
+        viewModel.ToggleQuestionOptionCommand.Execute(viewModel.QuestionOptions[0]);
+        viewModel.ToggleQuestionOptionCommand.Execute(viewModel.QuestionOptions[1]);
+
+        Assert.True(viewModel.QuestionOptions[0].IsSelected);
+        Assert.True(viewModel.QuestionOptions[1].IsSelected);
+        Assert.False(viewModel.QuestionOptions[2].IsSelected);
+    }
+
+    [Fact]
+    public async Task HoverCollapsedSurface_ExpandsAfterDelay()
+    {
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.Collapsed)),
+            new RecordingCommandService(),
+            TimeSpan.FromMilliseconds(5));
+
+        viewModel.BeginPointerHover();
+        await Task.Delay(50);
+
+        Assert.True(viewModel.IsHoverExpanded);
+        Assert.Equal(IslandSurfaceKind.SessionList, viewModel.Surface.Kind);
+        Assert.Equal(620, viewModel.PanelWidth);
+        Assert.Equal(IslandSurfaceKind.Collapsed, viewModel.State.Surface.Kind);
+    }
+
+    [Fact]
+    public async Task HoverLeaveBeforeDelay_KeepsCollapsedSurfaceCompact()
+    {
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.Collapsed)),
+            new RecordingCommandService(),
+            TimeSpan.FromMilliseconds(200));
+
+        viewModel.BeginPointerHover();
+        viewModel.EndPointerHover();
+        await Task.Delay(50);
+
+        Assert.False(viewModel.IsHoverExpanded);
+        Assert.Equal(IslandSurfaceKind.Collapsed, viewModel.Surface.Kind);
+        Assert.Equal(236, viewModel.PanelWidth);
+    }
+
+    [Fact]
+    public async Task HoverLeaveAfterExpansion_ReturnsToUnderlyingCompactSurface()
+    {
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.Idle)),
+            new RecordingCommandService(),
+            TimeSpan.FromMilliseconds(5));
+
+        viewModel.BeginPointerHover();
+        await Task.Delay(50);
+        viewModel.EndPointerHover();
+
+        Assert.False(viewModel.IsHoverExpanded);
+        Assert.Equal(IslandSurfaceKind.Idle, viewModel.Surface.Kind);
+        Assert.Equal(190, viewModel.PanelWidth);
+    }
+
+    [Theory]
+    [InlineData(IslandSurfaceKind.ApprovalCard)]
+    [InlineData(IslandSurfaceKind.QuestionCard)]
+    [InlineData(IslandSurfaceKind.CompletionCard)]
+    public async Task HoverDoesNotCollapseBusinessExpandedSurfaces(IslandSurfaceKind surfaceKind)
+    {
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(surfaceKind)),
+            new RecordingCommandService(),
+            TimeSpan.FromMilliseconds(5));
+
+        viewModel.BeginPointerHover();
+        await Task.Delay(50);
+        viewModel.EndPointerHover();
+
+        Assert.False(viewModel.IsHoverExpanded);
+        Assert.Equal(surfaceKind, viewModel.Surface.Kind);
+        Assert.Equal(620, viewModel.PanelWidth);
+    }
+
+    private static OverlayViewModel CreateViewModel(IIslandStateService stateService)
+    {
+        return new OverlayViewModel(stateService, new RecordingCommandService());
+    }
+
+    private sealed class FixedIslandStateService(IslandViewState initialState) : IIslandStateService
+    {
+        private IslandViewState state = initialState;
+
+        public event EventHandler<IslandViewState>? StateChanged;
+
+        public IslandViewState GetCurrentState()
+        {
+            return state;
+        }
+
+        public IslandViewState Apply(IslandEvent islandEvent)
+        {
+            state = IslandStateReducer.Apply(state, islandEvent);
+            StateChanged?.Invoke(this, state);
+            return state;
+        }
+    }
+
+    private sealed class RecordingCommandService : IApplicationCommandService
+    {
+        public string? ApprovalSessionId { get; private set; }
+
+        public ApprovalDecision? ApprovalDecision { get; private set; }
+
+        public string? QuestionSessionId { get; private set; }
+
+        public IReadOnlyList<string> QuestionSelectedOptions { get; private set; } = [];
+
+        public string? QuestionFreeText { get; private set; }
+
+        public bool QuestionSkipped { get; private set; }
+
+        public void Execute(CopilotIsland.App.Settings.ShortcutAction action)
+        {
+        }
+
+        public void ResolveApproval(string sessionId, ApprovalDecision decision)
+        {
+            ApprovalSessionId = sessionId;
+            ApprovalDecision = decision;
+        }
+
+        public void ResolveQuestion(string sessionId, IReadOnlyList<string> selectedOptions, string? freeText, bool skipped)
+        {
+            QuestionSessionId = sessionId;
+            QuestionSelectedOptions = selectedOptions;
+            QuestionFreeText = freeText;
+            QuestionSkipped = skipped;
+        }
+
+        public void TogglePanel()
+        {
+        }
+
+        public void ShowSettings()
+        {
+        }
+
+        public void ReinstallHooks()
+        {
+        }
+
+        public void ExportDiagnostics()
+        {
+        }
+
+        public void CheckForUpdates()
+        {
+        }
+
+        public void Quit()
+        {
+        }
+    }
+}

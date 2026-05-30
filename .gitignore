@@ -1,36 +1,40 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Build artifacts
+.build/
+.swiftpm/
+bin/
+obj/
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
+# .NET
+TestResults/
+artifacts/
+*.suo
+*.user
+*.rsuser
 
-# testing
-/coverage
+# Superpowers artifacts
+.superpowers/
+HANDOFF.md
+docs/superpowers/
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
+# macOS system files
 .DS_Store
-*.pem
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+# IDE vscode/cursor
+.vscode/
+.cursor/
 
-# local env files
-.env*.local
-.env
+# Tmp files
+*.log
+*.tmp
+dev.sh
 
-# vercel
-.vercel
+# Android watch app
+android-watch/.gradle/
+android-watch/local.properties
+android-watch/**/build/
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Code agents config files
+.agents/
+.claude/
+skills-lock.json
+CLAUDE.md

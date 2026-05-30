@@ -1,0 +1,4 @@
+{"file": ".trellis\\tasks\\05-29-windows-wpf-conversion\\research\\wpf-net10-ui-parity.md", "reason": "WPF .NET 10 overlay, DPI, and UI parity research"}
+{"file": ".trellis\\tasks\\05-29-windows-wpf-conversion\\research\\source-feature-inventory.md", "reason": "Feature inventory from Example source for full parity mapping"}
+{"file": ".trellis\\spec\\guides\\cross-layer-thinking-guide.md", "reason": "Migration spans UI, core state, IPC, hooks, Windows platform services, remote, and Buddy"}
+{"file": ".trellis\\spec\\guides\\code-reuse-thinking-guide.md", "reason": "Use shared core abstractions and avoid duplicated provider/platform logic"}

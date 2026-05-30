@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:Double x:Key="IslandAnimationOpenMilliseconds">420</sys:Double>
+    <sys:Double x:Key="IslandAnimationCloseMilliseconds">380</sys:Double>
+    <sys:Double x:Key="IslandAnimationPopMilliseconds">300</sys:Double>
+    <sys:Double x:Key="IslandAnimationMicroMilliseconds">120</sys:Double>
+    <sys:Double x:Key="IslandAnimationBlurFadeRadius">5</sys:Double>
+    <sys:Double x:Key="IslandAnimationMorphBlurRadius">4</sys:Double>
+
+    <BackEase x:Key="IslandAnimationOpenEase"
+              Amplitude="0.18"
+              EasingMode="EaseOut" />
+    <QuadraticEase x:Key="IslandAnimationCloseEase"
+                   EasingMode="EaseOut" />
+    <BackEase x:Key="IslandAnimationPopEase"
+              Amplitude="0.28"
+              EasingMode="EaseOut" />
+    <CubicEase x:Key="IslandAnimationMicroEase"
+               EasingMode="EaseOut" />
+</ResourceDictionary>

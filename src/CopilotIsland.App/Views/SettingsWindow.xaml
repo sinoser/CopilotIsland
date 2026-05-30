@@ -1,0 +1,61 @@
+<Window x:Class="CopilotIsland.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CopilotIsland Settings"
+        Width="520"
+        Height="420"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#FF0B0B0B"
+        Foreground="{StaticResource IslandTextBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Border Padding="18">
+        <StackPanel>
+            <TextBlock Text="CopilotIsland Settings"
+                       FontFamily="{StaticResource IslandMonoFont}"
+                       FontSize="16"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource IslandGreenBrush}" />
+            <TextBlock Text="Current Windows settings snapshot"
+                       Margin="0,4,0,16"
+                       FontFamily="{StaticResource IslandMonoFont}"
+                       FontSize="10"
+                       Foreground="{StaticResource IslandDimTextBrush}" />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Language" Style="{StaticResource SettingsLabelText}" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding General.AppLanguage}" Style="{StaticResource SettingsValueText}" />
+                <TextBlock Grid.Row="1" Text="Display" Style="{StaticResource SettingsLabelText}" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding General.DisplayChoice}" Style="{StaticResource SettingsValueText}" />
+                <TextBlock Grid.Row="2" Text="Smart suppress" Style="{StaticResource SettingsLabelText}" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Behavior.SmartSuppress}" Style="{StaticResource SettingsValueText}" />
+                <TextBlock Grid.Row="3" Text="Auto completion" Style="{StaticResource SettingsLabelText}" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Behavior.AutoExpandOnCompletion}" Style="{StaticResource SettingsValueText}" />
+                <TextBlock Grid.Row="4" Text="Tray enabled" Style="{StaticResource SettingsLabelText}" />
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Tray.Enabled}" Style="{StaticResource SettingsValueText}" />
+                <TextBlock Grid.Row="5" Text="Sound enabled" Style="{StaticResource SettingsLabelText}" />
+                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Sound.Enabled}" Style="{StaticResource SettingsValueText}" />
+                <TextBlock Grid.Row="6" Text="Sound volume" Style="{StaticResource SettingsLabelText}" />
+                <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Sound.Volume}" Style="{StaticResource SettingsValueText}" />
+                <TextBlock Grid.Row="7" Text="Shortcuts" Style="{StaticResource SettingsLabelText}" />
+                <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Shortcuts.Count}" Style="{StaticResource SettingsValueText}" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

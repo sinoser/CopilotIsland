@@ -1,0 +1,4 @@
+{"file": ".trellis\\tasks\\05-29-windows-wpf-conversion\\research\\wpf-net10-ui-parity.md", "reason": "Check WPF visual parity, DPI, and overlay constraints"}
+{"file": ".trellis\\tasks\\05-29-windows-wpf-conversion\\research\\source-feature-inventory.md", "reason": "Check implemented features against Example source inventory"}
+{"file": ".trellis\\spec\\guides\\cross-layer-thinking-guide.md", "reason": "Verify data flow across UI, core state, IPC, hooks, platform services, remote, and Buddy"}
+{"file": ".trellis\\spec\\guides\\code-reuse-thinking-guide.md", "reason": "Verify shared abstractions and avoid duplicated provider/platform code"}

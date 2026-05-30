@@ -1,0 +1,72 @@
+<UserControl x:Class="CopilotIsland.App.Views.ApprovalCardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource ApprovalVisibility}"
+            Margin="6,0,6,0"
+            Padding="14,12"
+            Background="#16110A"
+            BorderBrush="#55FFB347"
+            BorderThickness="1"
+            CornerRadius="9">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="34" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ContentControl Content="{Binding SurfaceSession}"
+                            ContentTemplate="{StaticResource SourceBadgeTemplate}" />
+            <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding PendingApproval.Tool}"
+                               FontFamily="{StaticResource IslandMonoFont}"
+                               FontSize="13"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource IslandWarningBrush}" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding PendingApproval.Summary}"
+                               FontFamily="{StaticResource IslandMonoFont}"
+                               FontSize="10"
+                               Foreground="{StaticResource IslandDimTextBrush}" />
+                </Grid>
+                <Border Margin="0,9,0,10"
+                        Background="#18FFFFFF"
+                        CornerRadius="7"
+                        Padding="10,8">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="$"
+                                   FontFamily="{StaticResource IslandMonoFont}"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource IslandGreenBrush}" />
+                        <TextBlock Text="{Binding PendingApproval.Detail}"
+                                   Margin="6,0,0,0"
+                                   FontFamily="{StaticResource IslandMonoFont}"
+                                   FontSize="11"
+                                   Foreground="{StaticResource IslandTextBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <ItemsControl ItemsSource="{Binding PendingApproval.Actions}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding}"
+                                    Command="{Binding DataContext.ResolveApprovalCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"
+                                    Margin="0,0,7,0"
+                                    Style="{StaticResource PromptButtonStyle}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

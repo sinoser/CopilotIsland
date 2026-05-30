@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="IslandBlackColor">#FF000000</Color>
+    <Color x:Key="IslandPanelColor">#FF070707</Color>
+    <Color x:Key="IslandCardColor">#FF141414</Color>
+    <Color x:Key="IslandCardHoverColor">#FF1D1D1D</Color>
+    <Color x:Key="IslandDividerColor">#2DFFFFFF</Color>
+    <Color x:Key="IslandTextColor">#FFEDEDED</Color>
+    <Color x:Key="IslandMutedTextColor">#8CFFFFFF</Color>
+    <Color x:Key="IslandDimTextColor">#59FFFFFF</Color>
+    <Color x:Key="IslandGreenColor">#FF66FF80</Color>
+    <Color x:Key="IslandOrangeColor">#FFD97757</Color>
+    <Color x:Key="IslandBlueColor">#FF80B2FF</Color>
+    <Color x:Key="IslandCyanColor">#FF6EDCF7</Color>
+    <Color x:Key="IslandPurpleColor">#FFC499FF</Color>
+    <Color x:Key="IslandWarningColor">#FFFFB347</Color>
+
+    <SolidColorBrush x:Key="IslandBlackBrush" Color="{StaticResource IslandBlackColor}" />
+    <SolidColorBrush x:Key="IslandPanelBrush" Color="{StaticResource IslandPanelColor}" />
+    <SolidColorBrush x:Key="IslandCardBrush" Color="{StaticResource IslandCardColor}" />
+    <SolidColorBrush x:Key="IslandCardHoverBrush" Color="{StaticResource IslandCardHoverColor}" />
+    <SolidColorBrush x:Key="IslandDividerBrush" Color="{StaticResource IslandDividerColor}" />
+    <SolidColorBrush x:Key="IslandTextBrush" Color="{StaticResource IslandTextColor}" />
+    <SolidColorBrush x:Key="IslandMutedTextBrush" Color="{StaticResource IslandMutedTextColor}" />
+    <SolidColorBrush x:Key="IslandDimTextBrush" Color="{StaticResource IslandDimTextColor}" />
+    <SolidColorBrush x:Key="IslandGreenBrush" Color="{StaticResource IslandGreenColor}" />
+    <SolidColorBrush x:Key="IslandOrangeBrush" Color="{StaticResource IslandOrangeColor}" />
+    <SolidColorBrush x:Key="IslandBlueBrush" Color="{StaticResource IslandBlueColor}" />
+    <SolidColorBrush x:Key="IslandCyanBrush" Color="{StaticResource IslandCyanColor}" />
+    <SolidColorBrush x:Key="IslandPurpleBrush" Color="{StaticResource IslandPurpleColor}" />
+    <SolidColorBrush x:Key="IslandWarningBrush" Color="{StaticResource IslandWarningColor}" />
+
+    <FontFamily x:Key="IslandMonoFont">Cascadia Mono, Consolas</FontFamily>
+
+    <Style x:Key="IslandIconButton" TargetType="Button">
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
+        <Setter Property="Background" Value="#18FFFFFF" />
+        <Setter Property="FontFamily" Value="{StaticResource IslandMonoFont}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="11">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#33FFFFFF" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Background" Value="#42FFFFFF" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
