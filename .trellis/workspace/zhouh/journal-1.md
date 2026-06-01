@@ -38,3 +38,36 @@ Completed Windows WPF migration parity, including App/Core/Windows/Bridge functi
 ### Next Steps
 
 - None - task complete
+
+
+## Session 2: Remove Visual Studio src solution folder
+
+**Date**: 2026-06-01
+**Task**: Remove Visual Studio src solution folder
+**Branch**: `main`
+
+### Summary
+
+Removed the explicit /src/ solution folder from CopilotIsland.slnx so product projects open at the Visual Studio solution root while preserving physical src paths and the tests solution folder.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `cc1341c` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
