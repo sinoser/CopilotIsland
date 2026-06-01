@@ -1,10 +1,8 @@
 <Solution>
-  <Folder Name="/src/">
-    <Project Path="src/CopilotIsland.App/CopilotIsland.App.csproj" />
-    <Project Path="src/CopilotIsland.Bridge/CopilotIsland.Bridge.csproj" />
-    <Project Path="src/CopilotIsland.Core/CopilotIsland.Core.csproj" />
-    <Project Path="src/CopilotIsland.Windows/CopilotIsland.Windows.csproj" />
-  </Folder>
+  <Project Path="src/CopilotIsland.App/CopilotIsland.App.csproj" />
+  <Project Path="src/CopilotIsland.Bridge/CopilotIsland.Bridge.csproj" />
+  <Project Path="src/CopilotIsland.Core/CopilotIsland.Core.csproj" />
+  <Project Path="src/CopilotIsland.Windows/CopilotIsland.Windows.csproj" />
   <Folder Name="/tests/">
     <Project Path="tests/CopilotIsland.App.Tests/CopilotIsland.App.Tests.csproj" />
     <Project Path="tests/CopilotIsland.Core.Tests/CopilotIsland.Core.Tests.csproj" />
