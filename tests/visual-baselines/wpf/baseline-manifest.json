@@ -1,0 +1,48 @@
+﻿{
+    "version":  1,
+    "description":  "CopilotIsland WPF visual baselines. Promote only after contact-sheet review.",
+    "surfaces":  [
+                     {
+                         "surface":  "collapsed",
+                         "file":  "collapsed.png",
+                         "width":  236,
+                         "height":  37
+                     },
+                     {
+                         "surface":  "idle",
+                         "file":  "idle.png",
+                         "width":  190,
+                         "height":  37
+                     },
+                     {
+                         "surface":  "session-list",
+                         "file":  "session-list.png",
+                         "width":  620,
+                         "height":  411
+                     },
+                     {
+                         "surface":  "approval",
+                         "file":  "approval.png",
+                         "width":  620,
+                         "height":  186
+                     },
+                     {
+                         "surface":  "question",
+                         "file":  "question.png",
+                         "width":  620,
+                         "height":  354
+                     },
+                     {
+                         "surface":  "completion",
+                         "file":  "completion.png",
+                         "width":  620,
+                         "height":  199
+                     },
+                     {
+                         "surface":  "settings",
+                         "file":  "settings.png",
+                         "width":  880,
+                         "height":  720
+                     }
+                 ]
+}

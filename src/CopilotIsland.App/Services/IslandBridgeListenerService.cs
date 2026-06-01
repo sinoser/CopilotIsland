@@ -8,9 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace CopilotIsland.App.Services;
 
 public sealed class IslandBridgeListenerService(
-    IIslandStateService stateService,
-    IPromptResponseService promptResponseService,
-    IIslandSoundService soundService,
+    BridgeEventDispatcher dispatcher,
     ILogger<IslandBridgeListenerService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -96,7 +94,7 @@ public sealed class IslandBridgeListenerService(
     {
         if (TryDeserializeMessage(line, out var message))
         {
-            var response = await ProcessMessageAsync(message, cancellationToken);
+            var response = await dispatcher.ProcessMessageAsync(message, cancellationToken);
             await using var writer = new StreamWriter(stream, leaveOpen: true)
             {
                 AutoFlush = true,
@@ -112,64 +110,7 @@ public sealed class IslandBridgeListenerService(
             return;
         }
 
-        ApplyEvent(islandEvent);
-    }
-
-    private async Task<BridgeResponse> ProcessMessageAsync(BridgeMessage message, CancellationToken cancellationToken)
-    {
-        try
-        {
-            return message switch
-            {
-                EventBridgeMessage eventMessage => ProcessEventMessage(eventMessage),
-                ApprovalRequestBridgeMessage approvalRequest => new ApprovalBridgeResponse(
-                    await promptResponseService.RequestApprovalAsync(approvalRequest.Event, cancellationToken)),
-                QuestionRequestBridgeMessage questionRequest => new QuestionBridgeResponse(
-                    await promptResponseService.RequestQuestionAsync(questionRequest.Event, cancellationToken)),
-                ApprovalResponseBridgeMessage approvalResponse => ProcessApprovalResponseMessage(approvalResponse),
-                QuestionResponseBridgeMessage questionResponse => ProcessQuestionResponseMessage(questionResponse),
-                _ => new ErrorBridgeResponse("Unsupported bridge message."),
-            };
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Bridge request failed.");
-            return new ErrorBridgeResponse(ex.Message);
-        }
-    }
-
-    private BridgeResponse ProcessEventMessage(EventBridgeMessage message)
-    {
-        ApplyEvent(message.Event);
-        return new AcknowledgedBridgeResponse();
-    }
-
-    private BridgeResponse ProcessApprovalResponseMessage(ApprovalResponseBridgeMessage message)
-    {
-        return promptResponseService.ResolveApproval(message.SessionId, message.Decision)
-            ? new AcknowledgedBridgeResponse()
-            : new ErrorBridgeResponse($"No pending approval request for session '{message.SessionId}'.");
-    }
-
-    private BridgeResponse ProcessQuestionResponseMessage(QuestionResponseBridgeMessage message)
-    {
-        return promptResponseService.ResolveQuestion(
-            message.SessionId,
-            message.SelectedOptions,
-            message.FreeText,
-            message.Skipped)
-            ? new AcknowledgedBridgeResponse()
-            : new ErrorBridgeResponse($"No pending question request for session '{message.SessionId}'.");
-    }
-
-    private void ApplyEvent(IslandEvent islandEvent)
-    {
-        stateService.Apply(islandEvent);
-        soundService.HandleIslandEvent(islandEvent);
+        dispatcher.ApplyEvent(islandEvent);
     }
 
     private static bool TryDeserializeMessage(string line, out BridgeMessage message)

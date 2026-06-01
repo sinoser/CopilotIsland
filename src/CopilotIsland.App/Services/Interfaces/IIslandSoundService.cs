@@ -11,5 +11,6 @@ public interface IIslandSoundService
     void PlayBoot();
 
     void Preview(string soundName);
-}
 
+    void PlayFailure();
+}

@@ -2,6 +2,8 @@ using CopilotIsland.App.Services;
 using CopilotIsland.App.Services.Interfaces;
 using CopilotIsland.App.Settings;
 using CopilotIsland.Core;
+using CopilotIsland.Windows.ProviderHooks;
+using CopilotIsland.Windows.TerminalActivation;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CopilotIsland.App.Tests;
@@ -15,6 +17,8 @@ public sealed class ApplicationCommandServiceTests
         var hooks = new RecordingHookManagementService();
         var diagnostics = new RecordingDiagnosticsExportService();
         var updates = new RecordingUpdateCheckService();
+        var sound = new RecordingIslandSoundService();
+        var terminal = new RecordingTerminalActivationService();
         var service = new ApplicationCommandService(
             new FixedIslandStateService(DesignTimeIslandState.Create()),
             new RecordingPromptResponseService(),
@@ -22,6 +26,8 @@ public sealed class ApplicationCommandServiceTests
             hooks,
             diagnostics,
             updates,
+            sound,
+            terminal,
             NullLogger<ApplicationCommandService>.Instance);
 
         service.ShowSettings();
@@ -33,6 +39,59 @@ public sealed class ApplicationCommandServiceTests
         Assert.True(hooks.WasReinstalled);
         Assert.True(diagnostics.WasExported);
         Assert.True(updates.WasChecked);
+    }
+
+    [Fact]
+    public void JumpToTerminal_ActivatesCurrentSessionTarget()
+    {
+        var terminal = new RecordingTerminalActivationService
+        {
+            Result = new TerminalActivationResult(TerminalActivationStatus.Activated, "activated"),
+        };
+        var service = CreateService(
+            DesignTimeIslandState.Create(),
+            terminalActivationService: terminal);
+
+        service.Execute(ShortcutAction.JumpToTerminal);
+
+        Assert.NotNull(terminal.Target);
+        Assert.Equal("claude", terminal.Target.Source);
+        Assert.Equal("claude-main", terminal.Target.ProviderSessionId);
+    }
+
+    [Fact]
+    public void JumpToTerminal_OnFailure_PlaysFailureFeedback()
+    {
+        var sound = new RecordingIslandSoundService();
+        var terminal = new RecordingTerminalActivationService
+        {
+            Result = new TerminalActivationResult(TerminalActivationStatus.NotFound, "not found"),
+        };
+        var service = CreateService(
+            DesignTimeIslandState.Create(),
+            soundService: sound,
+            terminalActivationService: terminal);
+
+        service.Execute(ShortcutAction.JumpToTerminal);
+
+        Assert.True(sound.FailureWasPlayed);
+    }
+
+    private static ApplicationCommandService CreateService(
+        IslandViewState state,
+        RecordingIslandSoundService? soundService = null,
+        RecordingTerminalActivationService? terminalActivationService = null)
+    {
+        return new ApplicationCommandService(
+            new FixedIslandStateService(state),
+            new RecordingPromptResponseService(),
+            new RecordingSettingsWindowService(),
+            new RecordingHookManagementService(),
+            new RecordingDiagnosticsExportService(),
+            new RecordingUpdateCheckService(),
+            soundService ?? new RecordingIslandSoundService(),
+            terminalActivationService ?? new RecordingTerminalActivationService(),
+            NullLogger<ApplicationCommandService>.Instance);
     }
 
     private sealed class FixedIslandStateService(IslandViewState state) : IIslandStateService
@@ -109,6 +168,61 @@ public sealed class ApplicationCommandServiceTests
         {
             WasChecked = true;
             return "checked";
+        }
+
+        public UpdateCheckSnapshot GetSnapshot()
+        {
+            return new UpdateCheckSnapshot(
+                "checked",
+                "checked",
+                "1.0.0",
+                "1.0.0",
+                null,
+                false,
+                DateTimeOffset.UtcNow,
+                "https://api.github.com/repos/sinoser/CopilotIsland/releases",
+                "sinoser/CopilotIsland",
+                false);
+        }
+    }
+
+    private sealed class RecordingIslandSoundService : IIslandSoundService
+    {
+        public bool FailureWasPlayed { get; private set; }
+
+        public void HandleEvent(string eventName)
+        {
+        }
+
+        public void HandleIslandEvent(IslandEvent islandEvent)
+        {
+        }
+
+        public void PlayBoot()
+        {
+        }
+
+        public void Preview(string soundName)
+        {
+        }
+
+        public void PlayFailure()
+        {
+            FailureWasPlayed = true;
+        }
+    }
+
+    private sealed class RecordingTerminalActivationService : ITerminalActivationService
+    {
+        public TerminalActivationTarget? Target { get; private set; }
+
+        public TerminalActivationResult Result { get; init; } =
+            new(TerminalActivationStatus.NotFound, "not found");
+
+        public TerminalActivationResult Activate(TerminalActivationTarget? target)
+        {
+            Target = target;
+            return Result;
         }
     }
 }

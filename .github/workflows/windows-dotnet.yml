@@ -1,0 +1,77 @@
+name: Windows .NET
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_visual_baselines:
+        description: Capture WPF surfaces and compare tracked visual baselines
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-package:
+    name: Build, test, and package
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Show .NET environment
+        shell: pwsh
+        run: dotnet --info
+
+      - name: Build
+        shell: pwsh
+        run: dotnet build CopilotIsland.slnx --configuration Release
+
+      - name: Test
+        shell: pwsh
+        run: dotnet test CopilotIsland.slnx --configuration Release --no-build
+
+      - name: Build Debug for WPF visual capture
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_visual_baselines }}
+        shell: pwsh
+        run: dotnet build CopilotIsland.slnx
+
+      - name: Capture WPF visual surfaces
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_visual_baselines }}
+        shell: powershell
+        run: ./scripts/capture-wpf-surfaces.ps1
+
+      - name: Compare WPF visual baselines
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_visual_baselines }}
+        shell: powershell
+        run: ./scripts/compare-wpf-visual-baselines.ps1
+
+      - name: Upload WPF visual evidence
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.run_visual_baselines }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: CopilotIsland-wpf-visual-evidence
+          path: artifacts/visual-baselines
+          if-no-files-found: warn
+
+      - name: Publish portable Windows package
+        shell: pwsh
+        run: ./scripts/publish-windows.ps1 -Configuration Release -Runtime win-x64
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: CopilotIsland-windows-win-x64
+          path: artifacts/windows/CopilotIsland-windows-win-x64.zip
+          if-no-files-found: error

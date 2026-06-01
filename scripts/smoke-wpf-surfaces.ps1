@@ -14,6 +14,33 @@ if ($null -ne $existingProcesses) {
     throw "WPF surface smoke requires exclusive access to CopilotIsland runtime processes. Stop existing processes first: $processSummary"
 }
 
+function New-IsolatedSettingsFile {
+    $settingsPath = Join-Path $env:TEMP "copilotisland-wpf-smoke-settings-$PID-$([Guid]::NewGuid().ToString('N')).json"
+    @'
+{
+  "sound": {
+    "enabled": false
+  },
+  "tray": {
+    "enabled": false
+  },
+  "hooks": {
+    "autoRepairEnabled": false,
+    "enabledSources": [],
+    "customClis": []
+  },
+  "remote": {
+    "autoConnectEnabled": false,
+    "hosts": []
+  },
+  "buddy": {
+    "enabled": false
+  }
+}
+'@ | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+    return $settingsPath
+}
+
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -87,9 +114,14 @@ $surfaces = @(
 )
 
 $oldSurface = $env:COPILOTISLAND_SURFACE
+$oldSettingsStorePath = $env:SettingsStore__FilePath
+$smokeSettingsPath = $null
 $results = New-Object System.Collections.Generic.List[object]
 
 try {
+    $smokeSettingsPath = New-IsolatedSettingsFile
+    $env:SettingsStore__FilePath = $smokeSettingsPath
+
     foreach ($surface in $surfaces) {
         $process = $null
         try {
@@ -146,6 +178,10 @@ try {
 }
 finally {
     $env:COPILOTISLAND_SURFACE = $oldSurface
+    $env:SettingsStore__FilePath = $oldSettingsStorePath
+    if ($null -ne $smokeSettingsPath) {
+        Remove-Item -LiteralPath $smokeSettingsPath -ErrorAction SilentlyContinue
+    }
 }
 
 $results | Format-Table -AutoSize

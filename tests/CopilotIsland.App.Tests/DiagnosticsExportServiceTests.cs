@@ -26,6 +26,16 @@ public sealed class DiagnosticsExportServiceTests
             Assert.NotNull(archive.GetEntry("metadata.json"));
             Assert.NotNull(archive.GetEntry("settings.json"));
             Assert.NotNull(archive.GetEntry("state.json"));
+            Assert.NotNull(archive.GetEntry("ipc-status.json"));
+            Assert.NotNull(archive.GetEntry("provider-configs.json"));
+            Assert.NotNull(archive.GetEntry("hook-report.json"));
+            Assert.NotNull(archive.GetEntry("logs.json"));
+            Assert.NotNull(archive.GetEntry("remote-monitoring.json"));
+            Assert.NotNull(archive.GetEntry("remote-hook-installs.json"));
+            Assert.NotNull(archive.GetEntry("session-discovery.json"));
+            Assert.NotNull(archive.GetEntry("session-persistence.json"));
+            Assert.NotNull(archive.GetEntry("update-check.json"));
+            Assert.NotNull(archive.GetEntry("buddy.json"));
         }
         finally
         {

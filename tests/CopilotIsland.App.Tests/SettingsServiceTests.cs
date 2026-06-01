@@ -22,6 +22,12 @@ public sealed class SettingsServiceTests
         Assert.True(settings.Behavior.SmartSuppress);
         Assert.True(settings.Behavior.AutoExpandOnCompletion);
         Assert.Equal("claude", settings.Display.DefaultSource);
+        Assert.True(settings.Hooks.AutoRepairEnabled);
+        Assert.Contains("codex", settings.Hooks.EnabledSources);
+        Assert.True(settings.Remote.AutoConnectEnabled);
+        Assert.Empty(settings.Remote.Hosts);
+        Assert.False(settings.Buddy.Enabled);
+        Assert.Equal(70, settings.Buddy.ScreenBrightnessPercent);
     }
 
     [Fact]
@@ -39,6 +45,19 @@ public sealed class SettingsServiceTests
                 Enabled = true,
                 Volume = 25,
             },
+            Remote = settings.Remote with
+            {
+                Hosts =
+                [
+                    new RemoteHostSettings
+                    {
+                        Name = "build-box",
+                        Host = "remote.example.test",
+                        User = "dev",
+                        Port = 2222,
+                    },
+                ],
+            },
         });
         var reloaded = CreateService(filePath);
 
@@ -47,6 +66,9 @@ public sealed class SettingsServiceTests
         Assert.Same(updated, changedSettings);
         Assert.True(reloaded.Current.Sound.Enabled);
         Assert.Equal(25, reloaded.Current.Sound.Volume);
+        var host = Assert.Single(reloaded.Current.Remote.Hosts);
+        Assert.Equal("build-box", host.Name);
+        Assert.Equal(2222, host.Port);
     }
 
     [Fact]

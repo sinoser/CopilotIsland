@@ -2,6 +2,7 @@ using CopilotIsland.App.Services;
 using CopilotIsland.App.Services.Interfaces;
 using CopilotIsland.App.Settings;
 using CopilotIsland.Core;
+using CopilotIsland.Windows.TerminalActivation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -112,6 +113,54 @@ public sealed class IslandStateServiceTests
         Assert.Null(state.CompletedSessionId);
     }
 
+    [Fact]
+    public void Apply_WhenSmartSuppressMatchesVisibleSession_IgnoresCompletionPopup()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        var visibility = new RecordingTerminalVisibilityService
+        {
+            IsVisible = true,
+        };
+        var service = new IslandStateService(
+            configuration,
+            NullLogger<IslandStateService>.Instance,
+            new FixedSettingsService(),
+            visibility);
+
+        var state = service.Apply(new SessionCompletedEvent("claude-main"));
+
+        Assert.NotEqual(IslandSurfaceKind.CompletionCard, state.Surface.Kind);
+        Assert.Null(state.CompletedSessionId);
+        Assert.NotNull(visibility.Target);
+        Assert.Equal("claude-main", visibility.Target.SessionId);
+    }
+
+    [Fact]
+    public void Apply_WhenSmartSuppressDisabled_ShowsCompletionPopup()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        var visibility = new RecordingTerminalVisibilityService
+        {
+            IsVisible = true,
+        };
+        var service = new IslandStateService(
+            configuration,
+            NullLogger<IslandStateService>.Instance,
+            new FixedSettingsService(new CopilotIslandSettings
+            {
+                Behavior = new BehaviorSettings
+                {
+                    SmartSuppress = false,
+                },
+            }),
+            visibility);
+
+        var state = service.Apply(new SessionCompletedEvent("claude-main"));
+
+        Assert.Equal(IslandSurfaceKind.CompletionCard, state.Surface.Kind);
+        Assert.Null(visibility.Target);
+    }
+
     private sealed class FixedSettingsService(CopilotIslandSettings? settings = null) : ISettingsService
     {
         public event EventHandler<CopilotIslandSettings>? SettingsChanged;
@@ -123,6 +172,19 @@ public sealed class IslandStateServiceTests
             Current = update(Current);
             SettingsChanged?.Invoke(this, Current);
             return Current;
+        }
+    }
+
+    private sealed class RecordingTerminalVisibilityService : ITerminalVisibilityService
+    {
+        public bool IsVisible { get; init; }
+
+        public TerminalActivationTarget? Target { get; private set; }
+
+        public bool IsSessionVisible(TerminalActivationTarget target)
+        {
+            Target = target;
+            return IsVisible;
         }
     }
 }

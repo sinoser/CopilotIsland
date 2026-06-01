@@ -76,6 +76,15 @@ public sealed class IslandSoundService(
         Play(soundName, settingsService.Current.Sound);
     }
 
+    public void PlayFailure()
+    {
+        var settings = settingsService.Current.Sound;
+        if (settings.Enabled && settings.TaskError)
+        {
+            Play("8bit_error", settings);
+        }
+    }
+
     private void Play(string soundName, SoundSettings settings)
     {
         var uri = ResolveSoundUri(soundName, settings);

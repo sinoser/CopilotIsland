@@ -19,6 +19,33 @@ if ($null -ne $existingProcesses) {
     throw "Bridge smoke requires exclusive access to the shared Named Pipe. Stop existing CopilotIsland processes first: $processSummary"
 }
 
+function New-IsolatedSettingsFile {
+    $settingsPath = Join-Path $env:TEMP "copilotisland-bridge-smoke-settings-$PID-$([Guid]::NewGuid().ToString('N')).json"
+    @'
+{
+  "sound": {
+    "enabled": false
+  },
+  "tray": {
+    "enabled": false
+  },
+  "hooks": {
+    "autoRepairEnabled": false,
+    "enabledSources": [],
+    "customClis": []
+  },
+  "remote": {
+    "autoConnectEnabled": false,
+    "hosts": []
+  },
+  "buddy": {
+    "enabled": false
+  }
+}
+'@ | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+    return $settingsPath
+}
+
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -78,7 +105,8 @@ function Start-BridgeProcess {
     param(
         [Parameter(Mandatory = $true)][string[]]$Arguments,
         [Parameter(Mandatory = $true)][string]$OutputPath,
-        [Parameter(Mandatory = $true)][string]$ErrorPath
+        [Parameter(Mandatory = $true)][string]$ErrorPath,
+        [string]$InputText = ''
     )
 
     Remove-Item -LiteralPath $OutputPath, $ErrorPath -ErrorAction SilentlyContinue
@@ -88,6 +116,7 @@ function Start-BridgeProcess {
     $startInfo.UseShellExecute = $false
     $startInfo.RedirectStandardOutput = $true
     $startInfo.RedirectStandardError = $true
+    $startInfo.RedirectStandardInput = -not [string]::IsNullOrEmpty($InputText)
     $startInfo.Arguments = ($Arguments | ForEach-Object {
         if ($_ -match '[\s"]') {
             '"' + ($_ -replace '"', '\"') + '"'
@@ -100,6 +129,10 @@ function Start-BridgeProcess {
     $process = [System.Diagnostics.Process]::new()
     $process.StartInfo = $startInfo
     $process.Start() | Out-Null
+    if (-not [string]::IsNullOrEmpty($InputText)) {
+        $process.StandardInput.WriteLine($InputText)
+        $process.StandardInput.Close()
+    }
     $process | Add-Member -NotePropertyName CopilotIslandStdOutPath -NotePropertyValue $OutputPath
     $process | Add-Member -NotePropertyName CopilotIslandStdErrPath -NotePropertyValue $ErrorPath
     return $process
@@ -146,12 +179,19 @@ function Complete-BridgeProcessOutput {
 }
 
 $oldSurface = $env:COPILOTISLAND_SURFACE
+$oldSettingsStorePath = $env:SettingsStore__FilePath
+$smokeSettingsPath = $null
 $app = $null
 $ordinary = $null
+$provider = $null
+$providerResponder = $null
 $approval = $null
 $question = $null
 
 try {
+    $smokeSettingsPath = New-IsolatedSettingsFile
+    $env:SettingsStore__FilePath = $smokeSettingsPath
+
     $env:COPILOTISLAND_SURFACE = 'idle'
     $app = Start-Process -FilePath $appPath -PassThru
     Start-Sleep -Milliseconds 1500
@@ -167,6 +207,40 @@ try {
     Wait-ProcessExitOrThrow -Process $ordinary -TimeoutMilliseconds 5000 -Name 'Bridge sample' -StdErrPath $ordinaryErr
     Complete-BridgeProcessOutput -Process $ordinary
     Assert-ExitCode -Process $ordinary -Expected 0 -Name 'Bridge sample' -StdErrPath $ordinaryErr
+
+    $providerOut = Join-Path $env:TEMP 'copilotisland-provider-hook-smoke.out'
+    $providerErr = Join-Path $env:TEMP 'copilotisland-provider-hook-smoke.err'
+    $providerPayload = '{"toolName":"Bash","command":"dotnet test CopilotIsland.slnx"}'
+    $provider = Start-BridgeProcess `
+        -Arguments @('--source', 'codex', '--event', 'PermissionRequest', '--session', 'provider-approval') `
+        -OutputPath $providerOut `
+        -ErrorPath $providerErr `
+        -InputText $providerPayload
+    Start-Sleep -Milliseconds 800
+    $providerWasBlocking = -not $provider.HasExited
+    if (-not $providerWasBlocking) {
+        Complete-BridgeProcessOutput -Process $provider
+        $stderr = Read-TrimmedFile $providerErr
+        throw "Provider hook payload exited before a responder command was sent. stderr='$stderr'"
+    }
+
+    $providerResponderOut = Join-Path $env:TEMP 'copilotisland-provider-hook-responder.out'
+    $providerResponderErr = Join-Path $env:TEMP 'copilotisland-provider-hook-responder.err'
+    $providerResponder = Start-BridgeProcess `
+        -Arguments @('respond-approval', 'provider-approval', 'allow') `
+        -OutputPath $providerResponderOut `
+        -ErrorPath $providerResponderErr
+    Wait-ProcessExitOrThrow -Process $providerResponder -TimeoutMilliseconds 5000 -Name 'Provider hook responder' -StdErrPath $providerResponderErr
+    Complete-BridgeProcessOutput -Process $providerResponder
+    Assert-ExitCode -Process $providerResponder -Expected 0 -Name 'Provider hook responder' -StdErrPath $providerResponderErr
+
+    Wait-ProcessExitOrThrow -Process $provider -TimeoutMilliseconds 5000 -Name 'Provider hook payload' -StdErrPath $providerErr
+    Complete-BridgeProcessOutput -Process $provider
+    Assert-ExitCode -Process $provider -Expected 0 -Name 'Provider hook payload' -StdErrPath $providerErr
+    $providerOutput = Read-TrimmedFile $providerOut
+    if ($providerOutput -ne '{"decision":"allow"}') {
+        throw "Provider hook output mismatch: '$providerOutput'"
+    }
 
     $app.Refresh()
     $visibleAfter = [CopilotIslandBridgeSmokeWindowProbe]::CountVisibleWindows($app.Id)
@@ -235,6 +309,9 @@ try {
         AppVisibleBefore = $visibleBefore
         AppVisibleAfter = $visibleAfter
         AppResponding = $app.Responding
+        ProviderHookExitCode = $provider.ExitCode
+        ProviderHookWasBlocking = $providerWasBlocking
+        ProviderHookOutput = $providerOutput
         ApprovalWasBlocking = $approvalWasBlocking
         ApprovalOutput = $approvalOutput
         QuestionWasBlocking = $questionWasBlocking
@@ -244,7 +321,7 @@ try {
     Write-Host 'Bridge smoke passed.'
 }
 finally {
-    foreach ($process in @($ordinary, $approval, $question, $app)) {
+    foreach ($process in @($ordinary, $provider, $providerResponder, $approval, $question, $app)) {
         if ($null -ne $process -and -not $process.HasExited) {
             Stop-Process -Id $process.Id -Force
             $process.WaitForExit(5000) | Out-Null
@@ -252,4 +329,8 @@ finally {
     }
 
     $env:COPILOTISLAND_SURFACE = $oldSurface
+    $env:SettingsStore__FilePath = $oldSettingsStorePath
+    if ($null -ne $smokeSettingsPath) {
+        Remove-Item -LiteralPath $smokeSettingsPath -ErrorAction SilentlyContinue
+    }
 }

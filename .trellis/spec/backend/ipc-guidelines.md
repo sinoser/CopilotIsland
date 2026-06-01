@@ -60,7 +60,7 @@ CopilotIsland.Bridge approval-sample
 CopilotIsland.Bridge question-sample
 CopilotIsland.Bridge respond-approval <sessionId> <allow|alwaysAllow|deny>
 CopilotIsland.Bridge respond-question <sessionId> [--select option] [--text text] [--skip]
-type events.jsonl | CopilotIsland.Bridge
+type events.jsonl | CopilotIsland.Bridge [--source source] [--event eventName] [--session sessionId]
 ```
 
 App registration:
@@ -174,6 +174,20 @@ Provider response JSON:
 {"skipped":false,"selectedOptions":["Fire and forget"],"freeText":"manual smoke"}
 ```
 
+Provider-style stdin payloads:
+
+- `CopilotIsland.Bridge` first attempts to deserialize redirected stdin lines as
+  internal `IslandEvent` JSON.
+- If internal deserialization fails, it parses provider hook payload aliases via
+  `HookPayloadParser.Parse(json, new HookPayloadParseContext(source, event,
+  cwd, session))`.
+- `--source`, `--event`, and `--session` are valid at the top-level stdin
+  command position, not only after sample subcommands.
+- Each stdin line must be trimmed for a leading UTF-8 BOM before parsing.
+- Provider permission/question payloads use the blocking request/response pipe
+  path and print only provider-compatible response JSON to stdout.
+- Generic provider payloads convert to `IslandEvent` and use the event path.
+
 Provider-specific variants can be added later, but the bridge command must
 continue to print only the provider response JSON to stdout for blocking sample
 requests.
@@ -258,6 +272,11 @@ must enter through `IIslandStateService.Apply(IslandEvent)`.
 - Runtime smoke must prove `approval-sample` and `question-sample` remain
   blocked until a responder command connects, then exit 0 with provider JSON.
   Use `scripts/smoke-bridge.ps1`.
+- Runtime smoke must also prove a provider-style stdin permission payload
+  remains blocked when `--event PermissionRequest --session <id>` is supplied,
+  then exits with provider JSON only after `respond-approval <id> allow`.
+  Checking only the bridge exit code is not enough; it can hide top-level
+  command-line parsing regressions.
 
 ### 7. Wrong vs Correct
 
@@ -309,3 +328,100 @@ _ = ProcessConnectionAsync(pipe, stoppingToken);
 
 The connected client is processed independently and the accept loop can create
 the next `NamedPipeServerStream` instance.
+
+## Scenario: Provider-Style Stdin Hook Payloads
+
+### 1. Scope / Trigger
+
+Trigger: any change to `CopilotIsland.Bridge` stdin handling,
+`HookPayloadParser`, provider hook command arguments, or smoke coverage for
+provider hook input.
+
+### 2. Signatures
+
+Bridge stdin command:
+
+```powershell
+Get-Content payload.jsonl | CopilotIsland.Bridge --source codex --event PermissionRequest --session provider-approval
+```
+
+Core parser:
+
+```csharp
+public sealed record HookPayloadParseContext(
+    string Source,
+    string? EventName = null,
+    string? Cwd = null,
+    string? SessionId = null);
+
+public static IslandEvent? HookPayloadParser.Parse(
+    string json,
+    HookPayloadParseContext context);
+```
+
+### 3. Contracts
+
+- Alias fields are accepted for event name, session id, tool name, tool input,
+  workspace/cwd, model, prompt, and assistant response fields.
+- Context values fill missing payload values; payload values win when present.
+- Event aliases `PermissionRequest`, `permission_request`, `PreToolUse`, and
+  `pre_tool_use` produce `ApprovalRequestedEvent`.
+- Event aliases `QuestionRequest`, `AskUserQuestion`, or tool
+  `AskUserQuestion` produce `QuestionRequestedEvent`.
+- Completion aliases `Stop`, `SessionEnd`, `TaskComplete`,
+  `TaskRoundComplete`, and `session_end` produce `SessionCompletedEvent`.
+- Unknown but valid provider payloads produce `SessionUpdatedEvent`.
+- Invalid JSON or non-object JSON returns `null`; the bridge skips that line and
+  keeps processing the next line.
+
+### 4. Validation & Error Matrix
+
+| Condition | Required Behavior |
+| --- | --- |
+| stdin line starts with UTF-8 BOM | trim the BOM before internal or provider parsing |
+| `--source` is omitted | use `custom` |
+| `--event` is omitted | parser falls back to event aliases, then `SessionUpdate` |
+| `--session` is omitted | parser falls back to session aliases, workspace/cwd, then generated id |
+| provider approval/question payload | block until the app resolves it and print provider JSON to stdout |
+| provider generic payload | send event through the pipe and print no provider response |
+| invalid provider payload | write a warning to stderr and continue |
+
+### 5. Good/Base/Bad Cases
+
+- Good: `{"toolName":"Bash","command":"dotnet test"}` with
+  `--event PermissionRequest --session provider-approval` blocks until
+  `respond-approval provider-approval allow`, then prints
+  `{"decision":"allow"}`.
+- Base: a provider payload containing its own `eventName` and `thread_id`
+  should not need `--event` or `--session`.
+- Bad: parse named arguments only after index `2`; top-level stdin invocations
+  such as `CopilotIsland.Bridge --source codex` will silently lose context.
+
+### 6. Tests Required
+
+- Core unit tests for parser aliases, context source normalization, approval,
+  question, completion, and generic event conversion.
+- Bridge smoke must cover a provider-style stdin permission payload that blocks
+  and returns provider JSON after a responder command.
+- Bridge smoke must run sequentially with other runtime scripts because the pipe
+  name is fixed.
+
+### 7. Wrong vs Correct
+
+#### Wrong
+
+```csharp
+for (var index = 2; index < arguments.Length; index++)
+```
+
+This loses `--source`, `--event`, and `--session` when the bridge is invoked as
+a stdin hook command without a leading subcommand.
+
+#### Correct
+
+```csharp
+for (var index = 0; index < arguments.Length; index++)
+```
+
+Top-level provider hook arguments and subcommand arguments share one named
+argument parser.

@@ -30,6 +30,7 @@ public sealed partial class OverlayViewModel : ObservableObject
 
     private readonly IApplicationCommandService commandService;
     private readonly TimeSpan hoverExpandDelay;
+    private readonly SynchronizationContext? viewContext;
     private CancellationTokenSource? hoverExpandCancellation;
     private IslandSurface? presentationSurfaceOverride;
     private string? questionSessionId;
@@ -45,6 +46,7 @@ public sealed partial class OverlayViewModel : ObservableObject
     {
         this.commandService = commandService;
         this.hoverExpandDelay = hoverExpandDelay ?? DefaultHoverExpandDelay;
+        viewContext = SynchronizationContext.Current;
         state = stateService.GetCurrentState();
         SyncQuestionState(state.PendingQuestion);
         stateService.StateChanged += OnStateChanged;
@@ -124,15 +126,7 @@ public sealed partial class OverlayViewModel : ObservableObject
     {
         presentationSurfaceOverride = null;
         CancelHoverExpand();
-
-        var dispatcher = System.Windows.Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.CheckAccess())
-        {
-            State = nextState;
-            return;
-        }
-
-        dispatcher.Invoke(() => State = nextState);
+        RunOnViewContext(() => State = nextState);
     }
 
     partial void OnStateChanged(IslandViewState value)
@@ -177,14 +171,18 @@ public sealed partial class OverlayViewModel : ObservableObject
             return;
         }
 
-        var dispatcher = System.Windows.Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.CheckAccess())
+        RunOnViewContext(ApplyHoverExpansion);
+    }
+
+    private void RunOnViewContext(Action action)
+    {
+        if (viewContext is null || ReferenceEquals(SynchronizationContext.Current, viewContext))
         {
-            ApplyHoverExpansion();
+            action();
             return;
         }
 
-        dispatcher.Invoke(ApplyHoverExpansion);
+        viewContext.Send(_ => action(), null);
     }
 
     private void ApplyHoverExpansion()

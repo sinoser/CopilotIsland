@@ -1,4 +1,5 @@
 using CopilotIsland.App.Services.Interfaces;
+using CopilotIsland.App.ViewModels;
 using CopilotIsland.App.Views;
 using Microsoft.Extensions.Logging;
 using WpfApplication = System.Windows.Application;
@@ -31,7 +32,7 @@ public sealed class SettingsWindowService(
             return;
         }
 
-        window = new SettingsWindow(settingsService.Current)
+        window = new SettingsWindow(new SettingsWindowViewModel(settingsService))
         {
             Owner = WpfApplication.Current?.MainWindow,
         };

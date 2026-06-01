@@ -20,6 +20,33 @@ if ($null -ne $existingProcesses) {
     throw "Full-screen capture requires exclusive access to CopilotIsland runtime processes. Stop existing processes first: $processSummary"
 }
 
+function New-IsolatedSettingsFile {
+    $settingsPath = Join-Path $env:TEMP "copilotisland-fullscreen-capture-settings-$PID-$([Guid]::NewGuid().ToString('N')).json"
+    @'
+{
+  "sound": {
+    "enabled": false
+  },
+  "tray": {
+    "enabled": false
+  },
+  "hooks": {
+    "autoRepairEnabled": false,
+    "enabledSources": [],
+    "customClis": []
+  },
+  "remote": {
+    "autoConnectEnabled": false,
+    "hosts": []
+  },
+  "buddy": {
+    "enabled": false
+  }
+}
+'@ | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+    return $settingsPath
+}
+
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type @'
@@ -217,11 +244,16 @@ function Test-CapturedWindowRegionVisible {
 }
 
 $oldSurface = $env:COPILOTISLAND_SURFACE
+$oldSettingsStorePath = $env:SettingsStore__FilePath
+$smokeSettingsPath = $null
 $process = $null
 
 New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 
 try {
+    $smokeSettingsPath = New-IsolatedSettingsFile
+    $env:SettingsStore__FilePath = $smokeSettingsPath
+
     $env:COPILOTISLAND_SURFACE = $Surface
     $process = Start-Process -FilePath $appPath -PassThru
     Start-Sleep -Milliseconds 1800
@@ -285,6 +317,11 @@ try {
 }
 finally {
     $env:COPILOTISLAND_SURFACE = $oldSurface
+    $env:SettingsStore__FilePath = $oldSettingsStorePath
+    if ($null -ne $smokeSettingsPath) {
+        Remove-Item -LiteralPath $smokeSettingsPath -ErrorAction SilentlyContinue
+    }
+
     if ($null -ne $process -and -not $process.HasExited) {
         Stop-Process -Id $process.Id -Force
         $process.WaitForExit(5000) | Out-Null

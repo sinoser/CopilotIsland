@@ -21,6 +21,7 @@ ViewModels.
 | Persisted app preferences | `ISettingsService` and `CopilotIslandSettings` |
 | Tray/shortcut command actions | `IApplicationCommandService` |
 | Question option/free-text selection | `OverlayViewModel` and `QuestionOptionViewModel` |
+| Settings window editing state | `SettingsWindowViewModel` and row-level editor view models |
 
 ## MVVM Toolkit Syntax
 
@@ -113,6 +114,252 @@ approval/question or an existing completion card is visible, then drains the
 queue after the blocking surface clears. `Behavior.AutoExpandOnCompletion=false`
 must suppress completion popups.
 
+Smart suppress is also App service behavior, not Core reducer state.
+`IslandStateService` may consult `ITerminalVisibilityService` when
+`Behavior.SmartSuppress == true`; if the currently completed session appears
+visibly frontmost, the completion popup is suppressed instead of expanding the
+island.
+
+## Scenario: Settings Window Section Editing
+
+### 1. Scope / Trigger
+
+Trigger: changes to settings-window pages for general, behavior, display,
+sound, tray, shortcuts, remote hosts, Buddy settings, or update-check settings.
+
+### 2. Signatures
+
+ViewModel boundary:
+
+```csharp
+public sealed partial class SettingsWindowViewModel : ObservableObject
+{
+    public GeneralSettingsEditorViewModel General { get; }
+    public BehaviorSettingsEditorViewModel Behavior { get; }
+    public DisplaySettingsEditorViewModel Display { get; }
+    public SoundSettingsEditorViewModel Sound { get; }
+    public TraySettingsEditorViewModel Tray { get; }
+    public RemoteSettingsEditorViewModel Remote { get; }
+    public BuddySettingsEditorViewModel Buddy { get; }
+    public UpdateSettingsEditorViewModel Updates { get; }
+    public ObservableCollection<ShortcutEditorRowViewModel> Shortcuts { get; }
+    public IRelayCommand AddRemoteHostCommand { get; }
+    public IRelayCommand RemoveSelectedRemoteHostCommand { get; }
+    public IRelayCommand SaveCommand { get; }
+}
+```
+
+Persistence boundary:
+
+```csharp
+settingsService.Update(current => current with
+{
+    General = General.ToSettings(),
+    Behavior = Behavior.ToSettings(),
+    Display = Display.ToSettings(),
+    Sound = Sound.ToSettings(),
+    Tray = Tray.ToSettings(),
+    Remote = Remote.ToSettings(),
+    Buddy = Buddy.ToSettings(),
+    Updates = Updates.ToSettings(),
+    Shortcuts = shortcuts,
+});
+```
+
+### 3. Contracts
+
+- Settings pages bind to editor view models, not directly to platform services
+  or raw file writers.
+- `SaveCommand` is the only persistence boundary for settings-window edits.
+- Editor view models convert from immutable settings records on construction
+  and back to settings records on save.
+- String fields that are persisted to settings should be trimmed; blank enum-
+  like mode strings use the current default value for that setting.
+- Numeric editor values clamp or floor to the service-safe range at save time:
+  volume `0..100`, Buddy brightness `10..100`, mascot speed `10..300`,
+  collapsed width scale `50..200`, positive intervals/counts at least `1`,
+  remote port defaulting to `22` when non-positive, and update timeout
+  clamped to `1..60`.
+- Sound custom paths are row-level settings state. Keep known built-in sound
+  names visible and persist only nonblank custom path rows.
+- Shortcut editing keeps action identity read-only and edits enabled state,
+  modifier text, and virtual key. Invalid modifier text falls back to
+  `ShortcutModifiers.None` instead of throwing from the settings window.
+- Remote host add/remove is App presentation state. A new host gets a generated
+  stable id, default port `22`, and `AutoConnect=true`; removing a row selects a
+  neighbor when one exists.
+
+### 4. Validation & Error Matrix
+
+| Condition | Required Behavior |
+| --- | --- |
+| user edits scalar settings and saves | persist through `ISettingsService.Update` in one settings snapshot |
+| user enters surrounding whitespace in string settings | persist trimmed text |
+| user enters out-of-range volume or brightness | clamp to the allowed range |
+| user enters non-positive intervals, counts, or remote port | persist minimum safe value or default port `22` |
+| user enters invalid update timeout | persist a timeout inside `1..60` seconds |
+| custom sound path is blank | omit that sound from `Sound.CustomPaths` |
+| shortcut modifier text is invalid | persist `ShortcutModifiers.None` without throwing |
+| remote host row is removed | remove only that row and select a neighbor when one exists |
+
+### 5. Good/Base/Bad Cases
+
+- Good: all settings-window tabs maintain editable row/scalar state and persist
+  one immutable `CopilotIslandSettings` snapshot through `ISettingsService`.
+- Base: summary values read from the editor state so unsaved edits are visible
+  inside the current settings window.
+- Bad: a settings tab writes JSON directly, starts a remote process, scans BLE
+  devices, or calls a platform service from `SettingsWindow.xaml.cs`.
+
+### 6. Tests Required
+
+- ViewModel test for scalar settings round-trip and trim/clamp behavior.
+- ViewModel test for sound custom path row persistence.
+- ViewModel test for shortcut row persistence and modifier parsing.
+- ViewModel test for remote host add/remove selection and `RemoteHostCount`
+  notification.
+- Build must compile `SettingsWindow.xaml`; WPF startup smoke remains required
+  after settings-window XAML changes.
+
+### 7. Wrong vs Correct
+
+#### Wrong
+
+```csharp
+File.WriteAllText(settingsPath, JsonSerializer.Serialize(settings));
+```
+
+#### Correct
+
+```csharp
+Settings = settingsService.Update(current => current with
+{
+    General = General.ToSettings(),
+    Remote = Remote.ToSettings(),
+    Shortcuts = shortcuts,
+});
+```
+
+## Scenario: Settings Window Hook Editing
+
+### 1. Scope / Trigger
+
+Trigger: changes to settings-window hook editing behavior, built-in provider
+source enablement, custom CLI rows, or settings persistence from WPF controls.
+
+### 2. Signatures
+
+ViewModel boundary:
+
+```csharp
+public sealed partial class SettingsWindowViewModel : ObservableObject
+{
+    public ObservableCollection<ProviderSourceEditorRowViewModel> ProviderSources { get; }
+    public ObservableCollection<CustomCliEditorRowViewModel> CustomClis { get; }
+    public int ProviderSourceCount { get; }
+    public int EnabledProviderSourceCount { get; }
+    public IRelayCommand AddCustomCliCommand { get; }
+    public IRelayCommand RemoveSelectedCustomCliCommand { get; }
+    public IRelayCommand SaveCommand { get; }
+}
+```
+
+Service boundary:
+
+```csharp
+settingsService.Update(current => current with
+{
+    Hooks = current.Hooks with
+    {
+        EnabledSources = enabledSources,
+        CustomClis = customClis,
+    },
+});
+```
+
+### 3. Contracts
+
+- `SettingsWindow` binds to `SettingsWindowViewModel`, not directly to
+  platform services or provider installers.
+- Built-in provider source editing state is row-level App presentation state.
+  Rows are projected from `WindowsProviderHookRegistry.BuiltInProviders`; the
+  persisted value is `Hooks.EnabledSources`.
+- Custom CLI editing state is row-level App presentation state. Each editable
+  row converts to/from `CustomCliDefinition`.
+- `SaveCommand` is the only boundary that persists built-in source toggles and
+  custom CLI row edits; it must call `ISettingsService.Update`.
+- `EnabledProviderSourceCount` is derived from `ProviderSources.Enabled` and
+  must raise property-change notification when any provider row is toggled.
+- `Hooks.EnabledSources` contains built-in provider sources selected in the
+  settings UI. Custom CLI sources are not forced into that list; enabled custom
+  CLI providers are added later by `HookManagementService` during reinstall.
+- Row conversion trims `Name`, `Source`, `ConfigPath`, `Format`, and
+  `ConfigKey`; blank `Format` defaults to `claude`, and blank `ConfigKey`
+  defaults to `hooks`.
+- Supported format text should stay aligned with
+  `WindowsProviderHookRegistry.CreateCustomProvider(...)` parser aliases.
+- `SettingsWindow` must not call `WindowsProviderHookInstaller` or write
+  settings JSON directly.
+
+### 4. Validation & Error Matrix
+
+| Condition | Required Behavior |
+| --- | --- |
+| settings contain enabled built-in sources | initialize matching provider rows as enabled |
+| user toggles a built-in provider row | update `EnabledProviderSourceCount` immediately |
+| user saves built-in provider toggles | persist sorted distinct built-in source ids to `Hooks.EnabledSources` |
+| user adds a custom CLI row | create an enabled row with a unique local source id and default `claude` format |
+| user removes the selected row | remove only that row and select a neighbor when one exists |
+| user saves rows with surrounding whitespace | persist trimmed values |
+| user leaves format blank | persist `claude` |
+| user leaves config key blank | persist `hooks` |
+| custom CLI source is enabled | keep it in `Hooks.CustomClis`; do not add it to `Hooks.EnabledSources` from the settings ViewModel |
+| installer cannot create a provider from a saved row | `HookManagementService` filters it through `CreateCustomProvider(...)` rather than failing the settings UI |
+
+### 5. Good/Base/Bad Cases
+
+- Good: Settings UI edits built-in provider toggles and custom CLI rows, saves
+  through `ISettingsService.Update`, and hook reinstall later receives selected
+  built-in providers plus enabled custom providers through `HookManagementService`.
+- Base: Summary tab shows counts from the current settings snapshot while the
+  Hooks tab owns editable provider row and custom CLI row state.
+- Bad: button click handlers mutate the JSON settings file or provider config
+  files directly from `SettingsWindow.xaml.cs`.
+
+### 6. Tests Required
+
+- ViewModel test for projecting `WindowsProviderHookRegistry.BuiltInProviders`
+  and honoring existing `Hooks.EnabledSources`.
+- ViewModel test for provider enabled toggles raising
+  `EnabledProviderSourceCount`.
+- ViewModel test for saving built-in sources without forcing custom CLI sources
+  into `Hooks.EnabledSources`.
+- ViewModel test for projecting existing `Hooks.CustomClis`.
+- ViewModel test for add, remove, save, and trimmed persistence.
+- Build must compile `SettingsWindow.xaml`; WPF startup smoke remains required
+  after settings-window XAML changes.
+
+### 7. Wrong vs Correct
+
+#### Wrong
+
+```csharp
+File.WriteAllText(settingsPath, JsonSerializer.Serialize(settings));
+```
+
+#### Correct
+
+```csharp
+settingsService.Update(current => current with
+{
+    Hooks = current.Hooks with
+    {
+        EnabledSources = enabledSources,
+        CustomClis = customClis,
+    },
+});
+```
+
 ## Common Mistakes
 
 ### Common Mistake: Fire-And-Forget Async In ViewModel Constructor
@@ -136,6 +383,38 @@ that owns async startup.
 Assert.Contains(nameof(OverlayViewModel.PanelWidth), changedProperties);
 ```
 
+### Common Mistake: ViewModel Dispatch Through Global WPF Application
+
+**Symptom**: a ViewModel unit test becomes order-dependent or hangs only when
+another test has created `System.Windows.Application.Current`.
+
+**Cause**: the ViewModel uses `Application.Current.Dispatcher` as a global UI
+thread boundary. In tests, that global dispatcher can be created by unrelated
+WPF startup paths and does not necessarily represent the ViewModel's owning
+view context.
+
+**Fix**: capture `SynchronizationContext.Current` when the ViewModel is
+constructed and route state mutations through that captured context. If there
+is no context, execute synchronously so headless unit tests stay deterministic.
+
+```csharp
+private readonly SynchronizationContext? viewContext = SynchronizationContext.Current;
+
+private void RunOnViewContext(Action action)
+{
+    if (viewContext is null || ReferenceEquals(SynchronizationContext.Current, viewContext))
+    {
+        action();
+        return;
+    }
+
+    viewContext.Send(_ => action(), null);
+}
+```
+
+Regression tests for delayed UI actions, such as hover expansion, must pass
+without relying on `Application.Current` or a WPF message pump.
+
 ### Common Mistake: UI Projection In Core
 
 **Symptom**: Core starts referencing presentation concepts and becomes hard to
@@ -143,3 +422,15 @@ reuse in bridge/provider tests.
 
 **Fix**: keep Core as pure records/contracts and project presentation in App
 ViewModels.
+
+### Common Mistake: Smart Suppress In Core
+
+**Symptom**: completion behavior depends on foreground-window checks in the
+domain reducer.
+
+**Cause**: moving `ITerminalVisibilityService` or foreground detection into Core
+because it "feels like" part of session state.
+
+**Fix**: keep the completion event in Core and let `IslandStateService`
+conditionally suppress the popup in App service code based on
+`Behavior.SmartSuppress`.

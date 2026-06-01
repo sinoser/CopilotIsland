@@ -166,8 +166,22 @@ Review the generated contact sheet:
 artifacts/visual-baselines/current/contact-sheet.png
 ```
 
-The generated `artifacts/` directory is ignored by git. Promote screenshots to
-a tracked baseline only through a deliberate future baseline process.
+The generated `artifacts/` directory is ignored by git. Tracked baselines live
+under `tests/visual-baselines/wpf/`. Promote only after reviewing the current
+contact sheet:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\promote-wpf-visual-baselines.ps1
+```
+
+Then compare fresh captures against the tracked baseline:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\compare-wpf-visual-baselines.ps1
+```
+
+Diff images and `visual-diff-report.json` are generated under
+`artifacts/visual-baselines/diff/` and must not be committed.
 
 The current capture set is:
 
@@ -177,6 +191,11 @@ The current capture set is:
 - `approval`
 - `question`
 - `completion`
+- `settings`
+
+`settings` is opened by setting `COPILOTISLAND_CAPTURE_TARGET=settings` for
+the capture run. The capture script must select the settings window rather than
+the smaller overlay window when both are visible.
 
 Do not claim visual parity from build/tests alone. Build/tests prove the UI can
 load; the contact sheet proves the visible state is inspectable.
@@ -211,6 +230,7 @@ After any sizing change, both scripts must pass:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-wpf-surfaces.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-wpf-surfaces.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\compare-wpf-visual-baselines.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-wpf-fullscreen.ps1 -Surface approval
 ```
 

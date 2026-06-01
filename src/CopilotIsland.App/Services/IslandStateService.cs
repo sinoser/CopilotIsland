@@ -1,5 +1,6 @@
 using CopilotIsland.App.Services.Interfaces;
 using CopilotIsland.Core;
+using CopilotIsland.Windows.TerminalActivation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -11,15 +12,18 @@ public sealed class IslandStateService : IIslandStateService
     private readonly IslandStateStore store;
     private readonly ILogger<IslandStateService> logger;
     private readonly ISettingsService? settingsService;
+    private readonly ITerminalVisibilityService? terminalVisibilityService;
     private readonly Queue<SessionCompletedEvent> completionQueue = new();
 
     public IslandStateService(
         IConfiguration configuration,
         ILogger<IslandStateService> logger,
-        ISettingsService? settingsService = null)
+        ISettingsService? settingsService = null,
+        ITerminalVisibilityService? terminalVisibilityService = null)
     {
         this.logger = logger;
         this.settingsService = settingsService;
+        this.terminalVisibilityService = terminalVisibilityService;
 
         var surfaceName = configuration[SurfaceConfigurationKey];
         var initialState = DesignTimeIslandState.Create(surfaceName);
@@ -63,6 +67,14 @@ public sealed class IslandStateService : IIslandStateService
         }
 
         var current = store.CurrentState;
+        if (ShouldSuppressCompletion(current, islandEvent.SessionId))
+        {
+            logger.LogInformation(
+                "Suppressed completion popup for session {SessionId} because the session appears frontmost.",
+                islandEvent.SessionId);
+            return current;
+        }
+
         if (HasBlockingPrompt(current) || current.Surface.Kind is IslandSurfaceKind.CompletionCard)
         {
             completionQueue.Enqueue(islandEvent);
@@ -106,4 +118,25 @@ public sealed class IslandStateService : IIslandStateService
     }
 
     private bool ShouldAutoExpandCompletion => settingsService?.Current.Behavior.AutoExpandOnCompletion ?? true;
+
+    private bool ShouldSuppressCompletion(IslandViewState state, string sessionId)
+    {
+        if (terminalVisibilityService is null || settingsService?.Current.Behavior.SmartSuppress != true)
+        {
+            return false;
+        }
+
+        if (!state.Sessions.TryGetValue(sessionId, out var session))
+        {
+            return false;
+        }
+
+        var target = new TerminalActivationTarget(
+            sessionId,
+            session.ProviderSessionId,
+            session.Source,
+            session.Cwd,
+            session.DisplayName);
+        return terminalVisibilityService.IsSessionVisible(target);
+    }
 }

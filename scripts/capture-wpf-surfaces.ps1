@@ -1,8 +1,13 @@
+param(
+    [ValidateSet('Debug', 'Release')]
+    [string]$Configuration = 'Debug'
+)
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$appPath = Join-Path $repoRoot 'src\CopilotIsland.App\bin\Debug\net10.0-windows\CopilotIsland.App.exe'
+$appPath = Join-Path $repoRoot "src\CopilotIsland.App\bin\$Configuration\net10.0-windows\CopilotIsland.App.exe"
 $outputRoot = Join-Path $repoRoot 'artifacts\visual-baselines\current'
 
 if (-not (Test-Path -LiteralPath $appPath)) {
@@ -13,6 +18,33 @@ $existingProcesses = Get-Process CopilotIsland.App, CopilotIsland.Bridge -ErrorA
 if ($null -ne $existingProcesses) {
     $processSummary = ($existingProcesses | ForEach-Object { "$($_.ProcessName):$($_.Id)" }) -join ', '
     throw "WPF capture requires exclusive access to CopilotIsland runtime processes. Stop existing processes first: $processSummary"
+}
+
+function New-IsolatedSettingsFile {
+    $settingsPath = Join-Path $env:TEMP "copilotisland-capture-settings-$PID-$([Guid]::NewGuid().ToString('N')).json"
+    @'
+{
+  "sound": {
+    "enabled": false
+  },
+  "tray": {
+    "enabled": false
+  },
+  "hooks": {
+    "autoRepairEnabled": false,
+    "enabledSources": [],
+    "customClis": []
+  },
+  "remote": {
+    "autoConnectEnabled": false,
+    "hosts": []
+  },
+  "buddy": {
+    "enabled": false
+  }
+}
+'@ | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+    return $settingsPath
 }
 
 Add-Type -AssemblyName System.Drawing
@@ -48,9 +80,10 @@ public static class CopilotIslandCaptureNative
     [DllImport("user32.dll")]
     public static extern bool PrintWindow(IntPtr hwnd, IntPtr hdcBlt, uint nFlags);
 
-    public static IntPtr FindVisibleWindow(int processId)
+    public static IntPtr FindVisibleWindow(int processId, bool largest)
     {
         IntPtr result = IntPtr.Zero;
+        long largestArea = -1;
         EnumWindows((hWnd, lParam) =>
         {
             if (!IsWindowVisible(hWnd))
@@ -62,8 +95,22 @@ public static class CopilotIslandCaptureNative
             GetWindowThreadProcessId(hWnd, out windowProcessId);
             if (windowProcessId == (uint)processId)
             {
-                result = hWnd;
-                return false;
+                if (!largest)
+                {
+                    result = hWnd;
+                    return false;
+                }
+
+                Rect rect;
+                if (GetWindowRect(hWnd, out rect))
+                {
+                    long area = Math.Max(0, rect.Right - rect.Left) * Math.Max(0, rect.Bottom - rect.Top);
+                    if (area > largestArea)
+                    {
+                        largestArea = area;
+                        result = hWnd;
+                    }
+                }
             }
 
             return true;
@@ -122,6 +169,7 @@ function Get-ExpectedBoundsRule {
     switch ($Surface) {
         'collapsed' { return @{ Width = 236; MinHeight = 37; MaxHeight = 37 } }
         'idle' { return @{ Width = 190; MinHeight = 37; MaxHeight = 37 } }
+        'settings' { return @{ Width = 880; MinHeight = 620; MaxHeight = 760 } }
         default { return @{ Width = 620; MinHeight = 90; MaxHeight = 520 } }
     }
 }
@@ -219,20 +267,35 @@ $surfaces = @(
     'session-list',
     'approval',
     'question',
-    'completion'
+    'completion',
+    'settings'
 )
 
 $oldSurface = $env:COPILOTISLAND_SURFACE
+$oldCaptureTarget = $env:COPILOTISLAND_CAPTURE_TARGET
+$oldSettingsStorePath = $env:SettingsStore__FilePath
+$smokeSettingsPath = $null
 $captures = New-Object System.Collections.Generic.List[object]
 
 New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 Remove-Item -LiteralPath (Join-Path $outputRoot '*.png') -ErrorAction SilentlyContinue
 
 try {
+    $smokeSettingsPath = New-IsolatedSettingsFile
+    $env:SettingsStore__FilePath = $smokeSettingsPath
+
     foreach ($surface in $surfaces) {
         $process = $null
         try {
-            $env:COPILOTISLAND_SURFACE = $surface
+            if ($surface -eq 'settings') {
+                $env:COPILOTISLAND_SURFACE = 'idle'
+                $env:COPILOTISLAND_CAPTURE_TARGET = 'settings'
+            }
+            else {
+                $env:COPILOTISLAND_SURFACE = $surface
+                $env:COPILOTISLAND_CAPTURE_TARGET = $null
+            }
+
             $process = Start-Process -FilePath $appPath -PassThru
             Start-Sleep -Milliseconds 1800
             $process.Refresh()
@@ -241,7 +304,7 @@ try {
                 throw "Surface '$surface' process exited before capture. ExitCode=$($process.ExitCode)"
             }
 
-            $handle = [CopilotIslandCaptureNative]::FindVisibleWindow($process.Id)
+            $handle = [CopilotIslandCaptureNative]::FindVisibleWindow($process.Id, $surface -eq 'settings')
             if ($handle -eq [IntPtr]::Zero) {
                 throw "Surface '$surface' has no visible top-level window."
             }
@@ -274,6 +337,11 @@ try {
 }
 finally {
     $env:COPILOTISLAND_SURFACE = $oldSurface
+    $env:COPILOTISLAND_CAPTURE_TARGET = $oldCaptureTarget
+    $env:SettingsStore__FilePath = $oldSettingsStorePath
+    if ($null -ne $smokeSettingsPath) {
+        Remove-Item -LiteralPath $smokeSettingsPath -ErrorAction SilentlyContinue
+    }
 }
 
 $contactSheetPath = Join-Path $outputRoot 'contact-sheet.png'

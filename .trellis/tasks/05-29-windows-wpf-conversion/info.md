@@ -833,6 +833,254 @@ Required verification:
 * `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1`
 * `python .\.trellis\scripts\task.py validate .trellis\tasks\05-29-windows-wpf-conversion`
 
+### 2026-05-30: Provider Hook, Terminal, Buddy, Remote, and Packaging Slice
+
+Completed:
+
+* Added `HookPayloadParser` in `CopilotIsland.Core` to normalize provider
+  stdin payload aliases for event name, session id, tool name, tool input,
+  workspace/cwd, model, prompt, and assistant response fields.
+* Extended `CopilotIsland.Bridge` so redirected stdin can accept top-level
+  `--source`, `--event`, and `--session` arguments, trim a leading UTF-8 BOM,
+  and route provider approval/question payloads through the blocking bridge
+  request/response path.
+* Fixed Bridge top-level named argument parsing so provider stdin invocations do
+  not lose `--source`, `--event`, or `--session` when no subcommand is present.
+* Added `WindowsProviderHookInstaller` plus registry/options/report types in
+  `CopilotIsland.Windows.ProviderHooks` to install/verify/repair managed hook
+  entries across Claude-like JSON, nested JSON, flat JSON, Copilot JSON, Kiro
+  agent JSON, Kimi TOML, and Cline file hooks.
+* Wired hook reinstall/verify through `HookManagementService` and exposed the
+  latest reinstall report at `%LOCALAPPDATA%\CopilotIsland\last-hook-reinstall.txt`.
+* Added `WindowsTerminalActivationService` and
+  `WindowsTerminalVisibilityService` in `CopilotIsland.Windows.TerminalActivation`
+  for best-effort app/window matching and smart suppress foreground detection.
+* Extended `IslandStateService` so completion auto-expand queueing and smart
+  suppress remain App-service behavior, not Core reducer behavior.
+* Added `BuddyProtocol` in `CopilotIsland.Core` with BLE UUIDs, frame builders,
+  uplink decoding, brightness/orientation/model/stats/event/time/tool-history
+  encoding, and source-to-mascot mapping.
+* Added `RemoteMonitoring` contracts in `CopilotIsland.Core` for OpenSSH
+  forward plans, reconnect backoff, and remote-session disconnect cleanup.
+* Expanded diagnostics export to include metadata, settings, state, IPC status,
+  provider config summaries, hook reports, and log snapshots without copying raw
+  provider config contents.
+* Added `scripts/publish-windows.ps1` and `.github/workflows/windows-dotnet.yml`
+  to produce and upload a portable Windows package containing both the WPF app
+  and the bridge executable.
+* Updated settings and App service surfaces for hook, remote, and Buddy
+  categories plus command routing for terminal jump, reinstall hooks, export
+  diagnostics, and update-check commands.
+* Added and updated tests for provider hook installation, Bridge payload
+  parsing, Buddy protocol framing, remote monitoring, diagnostics export, App
+  command routing, settings persistence, and island smart-suppress behavior.
+
+Verified:
+
+* `dotnet build CopilotIsland.slnx` passes with 0 warnings and 0 errors.
+* `dotnet test CopilotIsland.slnx` passes: 94 tests total (`CopilotIsland.Core.Tests`: 48, `CopilotIsland.App.Tests`: 46).
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-wpf-surfaces.ps1` passes with bounds:
+  * `collapsed`: `236x37`
+  * `idle`: `190x37`
+  * `session-list`: `620x411`
+  * `approval`: `620x186`
+  * `question`: `620x354`
+  * `completion`: `620x199`
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1` passes with the updated provider hook smoke:
+  * `BridgeSampleExitCode = 0`
+  * `ProviderHookWasBlocking = True`
+  * `ProviderHookOutput = {"decision":"allow"}`
+  * `ApprovalWasBlocking = True`
+  * `ApprovalOutput = {"decision":"allow"}`
+  * `QuestionWasBlocking = True`
+  * `QuestionOutput = {"skipped":false,"selectedOptions":["Fire and forget"],"freeText":"manual smoke"}`
+* `pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-windows.ps1 -Configuration Release -Runtime win-x64` passes and creates `artifacts/windows/CopilotIsland-windows-win-x64.zip`.
+* `python .\.trellis\scripts\task.py validate .trellis\tasks\05-29-windows-wpf-conversion` passes after the final spec/task updates.
+
+Still pending after this slice:
+
+* Real provider-specific plugin merge support for OpenCode and full TraeCli YAML.
+* Real remote SSH process orchestration and hook upload/install.
+* Real Buddy device manager and BLE/serial transport.
+* More precise terminal tab/pane activation and visibility detection.
+* Full question option selection/free-text parity beyond the current smoke path.
+* Multi-DPI visual capture matrix and visual baseline promotion.
+
+### 2026-05-30: Custom CLI Hook Definition Wiring
+
+Completed:
+
+* Added `CustomCliDefinition.Enabled` so custom provider definitions can be
+  disabled independently from built-in source enablement.
+* Added `WindowsProviderHookRegistry.CreateCustomProvider(...)` to turn
+  settings-defined custom CLI rows into installer definitions with supported
+  formats:
+  * `claude` / `claude-json`
+  * `nested` / `nested-json`
+  * `flat` / `flat-json`
+  * `copilot`
+  * `kimi` / `kimi-toml` / `toml`
+  * `kiro` / `kiro-agent`
+  * `cline` / `cline-files` / `files`
+* Extended `WindowsHookInstallerOptions` with `CustomProviders` and made
+  `WindowsProviderHookInstaller` install/verify both built-in and custom
+  providers.
+* Updated `HookManagementService` so enabled custom CLI definitions are passed
+  to the installer and added to `EnabledSources`; disabled custom definitions
+  are filtered out.
+* Updated diagnostics provider config summaries so custom CLI config paths are
+  included as safe metadata summaries.
+* Added tests covering custom provider installation and HookManagementService
+  custom provider mapping/filtering.
+
+Verified:
+
+* `dotnet build CopilotIsland.slnx` passes with 0 warnings and 0 errors.
+* `dotnet test CopilotIsland.slnx` passes: 96 tests total (`CopilotIsland.Core.Tests`: 48, `CopilotIsland.App.Tests`: 48).
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-wpf-surfaces.ps1` passes for all six fixture surfaces.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1` passes, including provider stdin blocking approval smoke.
+* `pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-windows.ps1 -Configuration Release -Runtime win-x64` passes and creates `artifacts/windows/CopilotIsland-windows-win-x64.zip` (`1,926,564` bytes in the latest run).
+* `python .\.trellis\scripts\task.py validate .trellis\tasks\05-29-windows-wpf-conversion` passes.
+
+Still pending after this slice:
+
+* UI editing for custom CLI rows; this slice wires model/service/installer
+  behavior only.
+* OpenCode JSONC plugin merge and TraeCli YAML writer.
+
+### 2026-05-30: TraeCli YAML And OpenCode Plugin Hook Installer Slice
+
+Completed:
+
+* Promoted TraeCli from a staged provider format to a real
+  `WindowsHookFormat.TraeCliYaml` installer path.
+* Added the TraeCli event matrix from the macOS reference:
+  `session_start`, `session_end`, `user_prompt_submit`, `pre_tool_use`,
+  `post_tool_use`, `post_tool_use_failure`, `permission_request`,
+  `notification`, `subagent_start`, `subagent_stop`, `stop`, `pre_compact`,
+  and `post_compact`.
+* Implemented TraeCli YAML merge behavior:
+  * emits a single managed `type: command` hook with multiple `matchers`;
+  * preserves existing user hooks and comments;
+  * replaces existing managed CopilotIsland/CodeIsland command blocks;
+  * converts `hooks: []` into a list form;
+  * preserves existing hook-list indentation where possible;
+  * remains idempotent across repeated reinstall runs.
+* Promoted OpenCode from a staged provider format to a real
+  `WindowsHookFormat.OpenCodePlugin` installer path.
+* Implemented OpenCode plugin installation:
+  * writes `~/.config/opencode/plugins/copilotisland-opencode.js`;
+  * registers the plugin as a `file://` reference;
+  * prefers existing `opencode.jsonc`, otherwise uses `opencode.json`;
+  * adds `$schema` when missing;
+  * preserves JSONC comments, unrelated keys, and unrelated plugin refs;
+  * removes old `codeisland` and `vibe-island` managed plugin refs;
+  * refuses malformed or non-object OpenCode configs without overwriting them.
+* Added a Windows bridge-forwarding OpenCode plugin scaffold. It is enough to
+  launch `CopilotIsland.Bridge` for OpenCode events and blocking prompt events;
+  deeper OpenCode runtime reply parity remains a future live-provider smoke
+  target.
+* Updated diagnostics provider summaries so OpenCode reports the active config
+  target (`opencode.jsonc` when present, otherwise `opencode.json`) without
+  copying raw config or plugin contents.
+* Added installer tests for TraeCli YAML preservation/idempotence/flow-sequence
+  handling and OpenCode JSONC merge/malformed-refusal/deduplication behavior.
+* Updated backend specs with the executable TraeCli/OpenCode provider-hook
+  contracts and diagnostics behavior.
+
+Verified:
+
+* `dotnet build CopilotIsland.slnx` passes with 0 warnings and 0 errors.
+* `dotnet test CopilotIsland.slnx` passes: 103 tests total
+  (`CopilotIsland.Core.Tests`: 48, `CopilotIsland.App.Tests`: 55).
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-wpf-surfaces.ps1`
+  passes with bounds:
+  * `collapsed`: `236x37`;
+  * `idle`: `190x37`;
+  * `session-list`: `620x411`;
+  * `approval`: `620x186`;
+  * `question`: `620x354`;
+  * `completion`: `620x199`.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1`
+  passes, including provider stdin blocking approval smoke.
+* `pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-windows.ps1 -Configuration Release -Runtime win-x64`
+  passes and creates `artifacts/windows/CopilotIsland-windows-win-x64.zip`
+  (`1,937,444` bytes in the latest run).
+* `python .\.trellis\scripts\task.py validate .trellis\tasks\05-29-windows-wpf-conversion`
+  passes.
+* `git diff --check` exits 0; Git reports only existing LF-to-CRLF conversion
+  warnings for dirty files.
+
+Still pending after this slice:
+
+* Live provider smoke against installed TraeCli and OpenCode on a real Windows
+  user profile.
+* Full OpenCode runtime reply parity beyond the current bridge-forwarding
+  scaffold.
+* UI editing for custom CLI rows.
+* Real remote SSH process orchestration and hook upload/install.
+* Real Buddy device manager and BLE/serial transport.
+
+### 2026-05-30: Custom CLI Settings UI Slice
+
+Completed:
+
+* Replaced the settings window's custom CLI count-only snapshot with an editable
+  Hooks tab.
+* Added `SettingsWindowViewModel` and `CustomCliEditorRowViewModel` in the App
+  MVVM layer.
+* Added custom CLI row editing for:
+  * enabled state;
+  * display name;
+  * source id;
+  * provider config path;
+  * hook format;
+  * config key.
+* Added Add, Remove, and Save commands. Save persists through
+  `ISettingsService.Update` and updates `Hooks.CustomClis`; the window does not
+  write settings JSON or provider configs directly.
+* Added trimming/default normalization for saved custom CLI definitions:
+  * whitespace is trimmed from editable string fields;
+  * blank format defaults to `claude`;
+  * blank config key defaults to `hooks`.
+* Updated `SettingsWindowService` to construct the settings ViewModel instead
+  of passing a raw settings snapshot into the WPF window.
+* Added ViewModel tests for projecting existing custom CLIs, add/save
+  persistence, and remove-neighbor selection behavior.
+* Updated frontend state-management specs with the settings-window custom CLI
+  editing contract.
+
+Verified:
+
+* `dotnet build CopilotIsland.slnx` passes with 0 warnings and 0 errors.
+* `dotnet test CopilotIsland.slnx` passes: 106 tests total
+  (`CopilotIsland.Core.Tests`: 48, `CopilotIsland.App.Tests`: 58).
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-wpf-surfaces.ps1`
+  passes with bounds:
+  * `collapsed`: `236x37`;
+  * `idle`: `190x37`;
+  * `session-list`: `620x411`;
+  * `approval`: `620x186`;
+  * `question`: `620x354`;
+  * `completion`: `620x199`.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1`
+  passes, including provider stdin blocking approval smoke.
+* `pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-windows.ps1 -Configuration Release -Runtime win-x64`
+  passes and creates `artifacts/windows/CopilotIsland-windows-win-x64.zip`
+  (`1,948,356` bytes in the latest run).
+* `python .\.trellis\scripts\task.py validate .trellis\tasks\05-29-windows-wpf-conversion`
+  passes.
+* `git diff --check` exits 0; Git reports only existing LF-to-CRLF conversion
+  warnings for dirty files.
+
+Still pending after this slice:
+
+* Real provider smoke against user-installed custom CLIs.
+* Hook-source enable/disable editing UI for built-in providers.
+* Full settings pages for remote hosts, Buddy devices, shortcuts, sound files,
+  and appearance controls.
+* Real remote SSH process orchestration and Buddy BLE/serial device manager.
+
 ### 2026-05-30: Repository-Controlled Runtime Smoke Scripts
 
 Completed:
@@ -995,6 +1243,296 @@ Required verification:
 * `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-wpf-surfaces.ps1`
 * `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1`
 * `python .\.trellis\scripts\task.py validate .trellis\tasks\05-29-windows-wpf-conversion`
+
+### 2026-05-31: Runtime Parity Completion Slice
+
+Completed:
+
+* Added `TranscriptReader` in Core.
+  * Reads only transcript tails.
+  * Extracts model plus recent user/assistant messages from Codex
+    `event_msg` / `response_item` JSONL and Claude-like `message.role`
+    transcript shapes.
+* Added `ISessionDiscoveryService` and `SessionDiscoveryService`.
+  * Watches enabled provider store roots when they exist.
+  * Scans recent JSONL/NDJSON/JSON/log files.
+  * Applies discovered transcript-backed sessions through
+    `IIslandStateService.Apply(new SessionUpdatedEvent(..., Activate:false))`.
+  * Exposes discovery snapshots for diagnostics without copying raw transcript
+    contents.
+* Added `ISessionPersistenceService` and `SessionPersistenceService`.
+  * Restores non-fixture sessions from
+    `%LOCALAPPDATA%\CopilotIsland\sessions.json`.
+  * Skips stale sessions outside the configured timeout.
+  * Debounces runtime state saves and filters design fixture sessions.
+* Added `BridgeEventDispatcher` so local Named Pipe and remote relay traffic use
+  one App-side prompt/state/sound dispatch path.
+* Added `RemoteHookRelayService`.
+  * Listens on `127.0.0.1:41092`.
+  * Accepts remote provider JSON payloads over the SSH reverse-forward target.
+  * Blocks for approval/question responses and returns provider-compatible JSON.
+* Extended remote monitoring.
+  * Added OpenSSH reverse forward planning with `-R`.
+  * Starts remote SSH reverse forwards to the local relay.
+  * Uploads generated Python and OpenCode remote hook scripts.
+  * Runs bounded remote configure commands for Claude-like, Codex, TraeCli, and
+    OpenCode hook installation.
+  * Records remote hook install snapshots alongside connection snapshots.
+* Extended `HookPayloadParser` so remote payloads can carry `source` and
+  `remoteHostId`; resulting sessions are marked `IsRemote=true` and can be
+  removed by remote disconnect cleanup.
+* Added `IBuddyTransport` and `BuddyTransport`.
+  * Supports `serial:COMx` / `COMx` targets via `System.IO.Ports` reflection so
+    the app does not require a hard serial package dependency.
+  * Supports `file:<path>` frame logging for transport diagnostics.
+  * Keeps physical transport details outside Core and behind
+    `BuddyDeviceService`.
+* Extended diagnostics archive entries:
+  * `remote-hook-installs.json`;
+  * `session-discovery.json`;
+  * `session-persistence.json`;
+  * existing `remote-monitoring.json` and `buddy.json` now include the new
+    runtime snapshots.
+* Updated composition and unit-test surfaces for the new services and Core
+  contracts.
+* Updated backend specs for session discovery/persistence, remote reverse
+  forwarding/install/relay, Buddy transport, and diagnostics.
+
+Validation:
+
+* Deferred by request. The user explicitly asked to stop testing until all
+  migration implementation work is completed end-to-end.
+
+Next verification pass:
+
+* `dotnet build CopilotIsland.slnx`
+* `dotnet test CopilotIsland.slnx`
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-wpf-surfaces.ps1`
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1`
+* `pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-windows.ps1 -Configuration Release -Runtime win-x64`
+* `python .\.trellis\scripts\task.py validate .trellis\tasks\05-29-windows-wpf-conversion`
+
+### 2026-05-31: Built-in Provider Source Settings UI Slice
+
+Completed:
+
+* Added built-in provider source rows to `SettingsWindowViewModel`, projected
+  from `WindowsProviderHookRegistry.BuiltInProviders`.
+* Added per-provider enable/disable state and an
+  `EnabledProviderSourceCount` derived property with row-level change
+  notifications.
+* Updated `SaveCommand` so one settings save persists both:
+  * sorted distinct built-in provider source ids to `Hooks.EnabledSources`;
+  * custom CLI rows to `Hooks.CustomClis`.
+* Kept custom CLI source enablement out of `Hooks.EnabledSources`; enabled
+  custom providers are still merged by `HookManagementService` during hook
+  reinstall.
+* Updated the Hooks tab with a dense built-in provider table above the custom
+  CLI editor table.
+* Updated the Summary tab hook-source count to show enabled built-in providers
+  against the built-in provider total.
+* Added ViewModel tests for:
+  * built-in provider projection from the registry;
+  * honoring existing `Hooks.EnabledSources`;
+  * provider toggle notifications;
+  * save persistence for built-in source toggles without forcing custom CLI
+    sources into `Hooks.EnabledSources`.
+* Updated frontend state-management specs with the settings-window hook editing
+  contract.
+* Updated backend quality specs with the WPF build/test sequential-execution
+  constraint after confirming concurrent `dotnet build` and App test runs can
+  create transient `CS2012` file-lock failures.
+
+Verified:
+
+* `dotnet build CopilotIsland.slnx` passes with 0 warnings and 0 errors.
+* `dotnet test tests/CopilotIsland.App.Tests/CopilotIsland.App.Tests.csproj --filter SettingsWindowViewModelTests`
+  passes: 6 tests.
+* `dotnet test CopilotIsland.slnx` passes: 109 tests total
+  (`CopilotIsland.Core.Tests`: 48, `CopilotIsland.App.Tests`: 61).
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-wpf-surfaces.ps1`
+  passes with bounds:
+  * `collapsed`: `236x37`;
+  * `idle`: `190x37`;
+  * `session-list`: `620x411`;
+  * `approval`: `620x186`;
+  * `question`: `620x354`;
+  * `completion`: `620x199`.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1`
+  passes, including provider stdin blocking approval, approval response, and
+  question response smoke paths.
+* `pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-windows.ps1 -Configuration Release -Runtime win-x64`
+  passes and creates `artifacts/windows/CopilotIsland-windows-win-x64.zip`
+  (`1,950,464` bytes in the latest run).
+* `python .\.trellis\scripts\task.py validate .trellis\tasks\05-29-windows-wpf-conversion`
+  passes.
+* `git diff --check` exits 0; Git reports only existing LF-to-CRLF conversion
+  warnings for dirty files.
+
+Still pending after this slice:
+
+* Full settings pages for remote hosts, Buddy devices, shortcuts, sound files,
+  and appearance controls.
+* Real provider smoke against user-installed custom CLIs and built-in provider
+  configs.
+* Real remote SSH process orchestration and Buddy BLE/serial device manager.
+
+### 2026-05-31: Settings Multi-Page Editing Slice
+
+Completed:
+
+* Expanded `SettingsWindowViewModel` from hook-only editing to multi-section
+  settings editing for:
+  * general settings;
+  * behavior settings;
+  * display/appearance settings;
+  * sound settings and custom sound paths;
+  * tray enablement;
+  * shortcut bindings;
+  * remote hosts;
+  * Buddy companion settings.
+* Kept settings editing as App presentation state. Each editor projects from
+  immutable settings records and converts back through `ISettingsService.Update`
+  on one global save.
+* Added settings value normalization on save:
+  * string settings trim surrounding whitespace;
+  * positive intervals/counts floor to a safe minimum;
+  * sound volume clamps to `0..100`;
+  * Buddy brightness clamps to `10..100`;
+  * mascot speed clamps to `10..300`;
+  * collapsed width scale clamps to `50..200`;
+  * non-positive remote ports fall back to `22`;
+  * invalid shortcut modifier text falls back to `ShortcutModifiers.None`.
+* Added remote host add/remove commands with neighbor selection and
+  `RemoteHostCount` notifications.
+* Reworked `SettingsWindow.xaml` into editable tabs:
+  * Summary;
+  * General;
+  * Behavior;
+  * Display;
+  * Sound;
+  * Keys;
+  * Remote;
+  * Buddy;
+  * Hooks.
+* Moved Save to a window-level command so every settings tab shares one
+  persistence boundary.
+* Added ViewModel tests for scalar settings round-trip, trim/clamp behavior,
+  sound custom paths, shortcut persistence, and remote host add/remove behavior.
+* Updated frontend state-management specs with the settings-window section
+  editing contract.
+
+Verified:
+
+* `dotnet build CopilotIsland.slnx` passes with 0 warnings and 0 errors.
+* `dotnet test tests/CopilotIsland.App.Tests/CopilotIsland.App.Tests.csproj --filter SettingsWindowViewModelTests`
+  passes: 8 tests.
+* `dotnet test CopilotIsland.slnx` passes: 111 tests total
+  (`CopilotIsland.Core.Tests`: 48, `CopilotIsland.App.Tests`: 63).
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-wpf-surfaces.ps1`
+  passes with bounds:
+  * `collapsed`: `236x37`;
+  * `idle`: `190x37`;
+  * `session-list`: `620x411`;
+  * `approval`: `620x186`;
+  * `question`: `620x354`;
+  * `completion`: `620x199`.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1`
+  passes, including provider stdin blocking approval, approval response, and
+  question response smoke paths.
+* `pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-windows.ps1 -Configuration Release -Runtime win-x64`
+  passes and creates `artifacts/windows/CopilotIsland-windows-win-x64.zip`
+  (`1,984,506` bytes in the latest run).
+
+Still pending after this slice:
+
+* Real settings actions behind some pages remain future integration work:
+  remote SSH process orchestration, Buddy BLE/serial scanning/pairing, and
+  shortcut registration UI validation.
+* Real provider smoke against user-installed custom CLIs and built-in provider
+  configs.
+* Settings screenshot/baseline coverage is not yet part of the repo-controlled
+  visual capture harness, which currently covers only island fixture surfaces.
+
+### 2026-05-31: Update Check Feed Completion Slice
+
+Completed:
+
+* Replaced the remaining `UpdateCheckService` placeholder with a real GitHub
+  Releases update check:
+  * default repository is `sinoser/CopilotIsland`;
+  * stable checks call GitHub's latest-release endpoint;
+  * prerelease-inclusive checks call the releases list and skip draft releases;
+  * tag comparison normalizes a leading `v` and compares against the current
+    assembly informational version;
+  * 404, timeout, HTTP, invalid JSON, and empty release-list cases produce
+    command-safe status messages instead of escaping to tray command callers.
+* Added `UpdateSettings` to persisted settings:
+  * `Repository`;
+  * `FeedUrl`;
+  * `IncludePrerelease`;
+  * `CheckTimeoutSeconds`.
+* Added an editable `Updates` page and summary rows to the WPF settings
+  ViewModel/XAML. Save remains the single `ISettingsService.Update` boundary.
+* Extended `IUpdateCheckService` with `GetSnapshot()` and added
+  `update-check.json` to diagnostics export.
+* Added unit-test contracts for stable endpoint selection, prerelease list
+  selection, draft skipping, missing-feed handling, update settings
+  trim/clamp persistence, and diagnostics archive membership.
+* Updated backend/frontend Trellis specs with the Windows update-check and
+  diagnostics contracts.
+
+Validation:
+
+* Deferred by user instruction: implementation work is being completed first,
+  then build/test/smoke validation will run as one pass.
+
+### 2026-05-31: Remote Runner And Buddy App Service Slice
+
+Completed:
+
+* Added `IRemoteMonitoringService` and `RemoteMonitoringService`.
+  * Runs as an App hosted service.
+  * Reads `RemoteSettings` and starts one OpenSSH forward process for each
+    enabled auto-connect remote host.
+  * Uses `RemoteForwardPlanner` for structured executable/argument/env
+    planning instead of shell command concatenation.
+  * Derives deterministic local forward ports per host id and forwards to the
+    current remote hook port.
+  * Captures connection snapshots including status, local/remote ports, command
+    preview, last message, exit code, and start time.
+  * Clears remote sessions through `RemoteSessionCleanup` when a forward exits
+    or a host is disconnected.
+  * Schedules bounded reconnects while global and per-host auto-connect remain
+    enabled.
+* Added `IBuddyDeviceService` and `BuddyDeviceService`.
+  * Runs as an App hosted service.
+  * Listens to settings and island state changes.
+  * Converts active session state into `BuddyProtocol` frames for brightness,
+    orientation, stats, mascot/status/tool, workspace, model, messages, tool
+    history, subagent count, and event hints.
+  * Maintains a bounded recent-frame buffer for diagnostics.
+  * Routes Buddy uplink approve/deny/skip commands through
+    `IApplicationCommandService`.
+* Registered both services in the App composition root.
+* Extended diagnostics export with:
+  * `remote-monitoring.json`;
+  * `buddy.json`.
+* Updated backend integration specs with the Remote runner, Buddy App service,
+  and diagnostics contracts.
+
+Validation:
+
+* Deferred by request. The user explicitly asked to stop testing until the
+  remaining migration implementation is completed end-to-end.
+
+Still pending after this slice:
+
+* Physical Buddy BLE/serial transport behind `IBuddyDeviceService`.
+* Remote hook upload/install orchestration and remote event listener endpoint.
+* Session discovery/transcript tailing for real provider stores.
+* Settings screenshot/baseline coverage.
+* Real provider smoke against installed Windows CLIs.
 
 ### 2026-05-30: Animation Token And Transition Skeleton
 
@@ -1344,3 +1882,222 @@ Required verification:
 * `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-wpf-surfaces.ps1`
 * `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1`
 * `python .\.trellis\scripts\task.py validate .trellis\tasks\05-29-windows-wpf-conversion`
+
+### 2026-06-01: Current Validation Pass And Remaining Gaps
+
+Verified:
+
+* `dotnet build CopilotIsland.slnx` passes with 0 warnings and 0 errors.
+* `dotnet test CopilotIsland.slnx` passes: 121 tests total
+  (`CopilotIsland.App.Tests`: 67, `CopilotIsland.Core.Tests`: 54).
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-wpf-surfaces.ps1`
+  passes with bounds:
+  * `collapsed`: `236x37`;
+  * `idle`: `190x37`;
+  * `session-list`: `620x411`;
+  * `approval`: `620x186`;
+  * `question`: `620x354`;
+  * `completion`: `620x199`.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1`
+  passes:
+  * provider stdin approval blocks and returns `{"decision":"allow"}`;
+  * approval sample blocks and returns `{"decision":"allow"}`;
+  * question sample blocks and returns selected option/free-text JSON.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-wpf-surfaces.ps1`
+  passes and writes six surface captures plus `contact-sheet.png` under
+  `artifacts/visual-baselines/current/`.
+* Manual contact-sheet review confirms all six captured states are visible and
+  nonblank.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-wpf-fullscreen.ps1 -Surface approval`
+  passes with a `620x186` approval window on the current `1536x864` screen.
+* `pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-windows.ps1 -Configuration Release -Runtime win-x64`
+  passes and creates `artifacts/windows/CopilotIsland-windows-win-x64.zip`
+  (`2,044,487` bytes in the latest run).
+* `python .\.trellis\scripts\task.py validate .trellis\tasks\05-29-windows-wpf-conversion`
+  passes.
+* `git diff --check` exits 0; Git reports only existing LF-to-CRLF conversion
+  warnings for dirty files.
+
+Still pending after this validation pass:
+
+* Real provider smoke against installed Windows CLIs and user custom-provider
+  configs. OpenCode runtime reply parity still needs a live provider smoke path
+  beyond the current bridge-forwarding scaffold.
+* OS tray/menu screenshot coverage is still not part of the repo-controlled
+  visual capture harness. Current captures cover island fixture surfaces and
+  the settings window; tray menu command coverage is executable through unit
+  tests.
+* Pixel-diff baseline promotion, CI screenshot comparison, multi-DPI visual
+  capture matrix, and final visual tuning against `Example/docs/images/notch-panel.png`.
+* Buddy functional completeness should be preserved through protocol, service,
+  diagnostics, and transport-boundary tests. Real Buddy hardware smoke is not
+  required for this migration pass.
+* Remote SSH functional completeness should be preserved through forward
+  planning, hook install planning, relay, diagnostics, and service tests. Real
+  remote-host smoke is not required for this migration pass.
+* Terminal tab/pane precision and live shortcut-registration validation beyond
+  the current app/window fallback and unit-test coverage.
+* Signed installer and automatic update installation path. Current packaging is
+  a verified unsigned portable zip plus GitHub Releases update-check support.
+* Commit/finish workflow. The working tree still contains the WPF conversion
+  changes and needs an explicit task commit before `/trellis:finish-work`.
+
+### 2026-06-01: Settings Capture Coverage Slice
+
+Completed:
+
+* Added a capture-only startup target:
+  * `COPILOTISLAND_CAPTURE_TARGET=settings`;
+  * `ApplicationHostService` opens `SettingsWindow` after the overlay starts
+    when this target is present;
+  * the normal product startup path is unchanged when the target is absent.
+* Extended `scripts/capture-wpf-surfaces.ps1`:
+  * captures the existing six island fixture surfaces;
+  * also captures `settings.png`;
+  * uses the largest visible top-level window for the settings target because
+    both the overlay and settings window are visible in that process;
+  * includes the settings window in `contact-sheet.png`.
+* Updated frontend/backend Trellis specs so future visual checks treat the
+  settings window as part of the repo-controlled capture set.
+
+Validation:
+
+* `dotnet build CopilotIsland.slnx` passes with 0 warnings and 0 errors.
+* `dotnet test CopilotIsland.slnx` passes: 121 tests total
+  (`CopilotIsland.App.Tests`: 67, `CopilotIsland.Core.Tests`: 54).
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-wpf-surfaces.ps1`
+  passes and now captures:
+  * the six island fixture surfaces;
+  * `settings`: `880x720`.
+* Manual contact-sheet review confirms the settings window is visible and
+  nonblank in `contact-sheet.png`.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-wpf-surfaces.ps1`
+  passes for the six original island fixture surfaces.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-wpf-fullscreen.ps1 -Surface approval`
+  passes with a `620x186` approval window on the current `1536x864` screen.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1`
+  passes, including provider stdin approval, approval sample, and question
+  sample blocking response paths.
+* `pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-windows.ps1 -Configuration Release -Runtime win-x64`
+  passes and creates `artifacts/windows/CopilotIsland-windows-win-x64.zip`
+  (`2,046,111` bytes in the latest run).
+
+### 2026-06-01: Tray Menu Contract Coverage Slice
+
+Completed:
+
+* Added App-layer tray menu tests that verify:
+  * tray startup respects `Tray.Enabled`;
+  * menu order is Settings, Reinstall Hooks, Export Diagnostics, Check Updates,
+    separator, Quit;
+  * each menu item routes to the matching `IApplicationCommandService` method;
+  * tray double-click routes to `TogglePanel`;
+  * stop hides the tray icon.
+* Kept OS tray rendering behind `IWindowsTrayIcon`; the test uses a fake tray
+  icon instead of automating the Windows notification area.
+
+Validation:
+
+* `dotnet test tests\CopilotIsland.App.Tests\CopilotIsland.App.Tests.csproj --filter TrayIconServiceTests --verbosity minimal`
+  passes: 3 tests.
+
+### 2026-06-01: Buddy And Remote Functional Coverage Slice
+
+Completed:
+
+* Added Buddy App-service tests that verify:
+  * disabled Buddy settings close the transport and publish a disabled snapshot;
+  * enabled Buddy settings convert current island state into transport-written
+    frames for brightness, orientation, stats, mascot, workspace, model, and
+    event data;
+  * recent frame snapshots stay aligned with written frames;
+  * Buddy approve/deny/skip uplink commands route through
+    `IApplicationCommandService.Execute`.
+* Added Remote monitoring App-service tests that verify:
+  * invalid auto-connect hosts are recorded as invalid without starting SSH;
+  * missing-host hook install requests create a `missing` install report;
+  * stopping the service removes connection snapshots.
+* Confirmed current scope: Buddy and Remote are required to be functionally
+  complete and covered by protocol/service/diagnostics tests, but real hardware
+  and real remote-host smoke are not required for this migration pass.
+
+Validation:
+
+* `dotnet test tests\CopilotIsland.App.Tests\CopilotIsland.App.Tests.csproj --filter BuddyDeviceServiceTests --verbosity minimal`
+  passes: 3 tests.
+* `dotnet test tests\CopilotIsland.App.Tests\CopilotIsland.App.Tests.csproj --filter "BuddyDeviceServiceTests|RemoteMonitoringServiceTests" --verbosity minimal`
+  passes: 6 tests.
+
+### 2026-06-01: Final WPF Migration Quality Gate
+
+Completed:
+
+* Fixed `OverlayViewModel` test instability by removing the dependency on the
+  global `System.Windows.Application.Current.Dispatcher` for state mutation.
+  The ViewModel now captures the construction-time `SynchronizationContext` and
+  uses that as the UI context boundary, falling back to synchronous execution in
+  headless unit tests.
+* Reviewed the refreshed `contact-sheet.png`; the six island surfaces and the
+  settings window are visible and nonblank.
+* Promoted the reviewed WPF visual baselines under
+  `tests/visual-baselines/wpf/`, including the migrated settings window.
+* Confirmed Buddy and Remote SSH remain in the required scope for this pass as
+  functional code plus protocol/service/diagnostics/transport-boundary tests.
+  Real Buddy hardware smoke and real remote-host SSH smoke are intentionally not
+  part of this gate per current user direction.
+
+Validation:
+
+* `dotnet build CopilotIsland.slnx` passes with 0 warnings and 0 errors.
+* `dotnet test CopilotIsland.slnx` passes: 130 tests total
+  (`CopilotIsland.Core.Tests`: 54, `CopilotIsland.App.Tests`: 76).
+* Regression filter for
+  `OverlayViewModelTests.HoverCollapsedSurface_ExpandsAfterDelay` passes.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-wpf-surfaces.ps1`
+  passes with bounds:
+  * `collapsed`: `236x37`;
+  * `idle`: `190x37`;
+  * `session-list`: `620x411`;
+  * `approval`: `620x186`;
+  * `question`: `620x354`;
+  * `completion`: `620x199`.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-wpf-surfaces.ps1`
+  passes and writes seven surface captures plus `contact-sheet.png`:
+  * `collapsed.png`;
+  * `idle.png`;
+  * `session-list.png`;
+  * `approval.png`;
+  * `question.png`;
+  * `completion.png`;
+  * `settings.png` at `880x720`.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\compare-wpf-visual-baselines.ps1`
+  passes for 7 surfaces with `ChangedPixelPercent=0`, `MeanChannelDelta=0`,
+  and `MaxChannelDelta=0` for every surface.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-wpf-fullscreen.ps1 -Surface approval`
+  passes with an approval window of `620x186` on the current `1536x864` screen.
+* `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-bridge.ps1`
+  passes:
+  * `AppStarted = True`;
+  * `BridgeSampleExitCode = 0`;
+  * `ProviderHookWasBlocking = True` and returns `{"decision":"allow"}`;
+  * `ApprovalWasBlocking = True` and returns `{"decision":"allow"}`;
+  * `QuestionWasBlocking = True` and returns
+    `{"skipped":false,"selectedOptions":["Fire and forget"],"freeText":"manual smoke"}`.
+* `pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-windows.ps1 -Configuration Release -Runtime win-x64`
+  passes and creates
+  `artifacts/windows/CopilotIsland-windows-win-x64.zip` (`2,046,213` bytes).
+* `python .\.trellis\scripts\task.py validate .trellis\tasks\05-29-windows-wpf-conversion`
+  passes for `implement.jsonl` and `check.jsonl`.
+* `git diff --check` exits 0. Git reports only LF-to-CRLF conversion warnings
+  for dirty files.
+
+Remaining boundaries after this gate:
+
+* Real provider smoke against installed Windows CLIs is still outside the
+  repo-controlled automated gate.
+* Real Buddy device smoke is deferred; current evidence is protocol/service and
+  App command-routing tests.
+* Real Remote SSH host smoke is deferred; current evidence is remote model,
+  hook planning, relay/monitoring, diagnostics, and service tests.
+* Signed installer and auto-update installation are not included; the current
+  distributable is the verified portable `win-x64` zip.

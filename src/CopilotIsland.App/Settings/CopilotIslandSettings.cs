@@ -1,3 +1,5 @@
+using CopilotIsland.Core;
+
 namespace CopilotIsland.App.Settings;
 
 public sealed record CopilotIslandSettings
@@ -11,6 +13,14 @@ public sealed record CopilotIslandSettings
     public SoundSettings Sound { get; init; } = new();
 
     public TraySettings Tray { get; init; } = new();
+
+    public HookSettings Hooks { get; init; } = new();
+
+    public RemoteSettings Remote { get; init; } = new();
+
+    public BuddySettings Buddy { get; init; } = new();
+
+    public UpdateSettings Updates { get; init; } = new();
 
     public List<ShortcutBinding> Shortcuts { get; init; } = ShortcutDefaults.CreateDefaultBindings();
 }
@@ -112,6 +122,85 @@ public sealed record TraySettings
     public bool Enabled { get; init; } = true;
 }
 
+public sealed record HookSettings
+{
+    public bool AutoRepairEnabled { get; init; } = true;
+
+    public List<string> EnabledSources { get; init; } =
+    [
+        .. SourceRegistry.SupportedSources.Order(StringComparer.OrdinalIgnoreCase),
+    ];
+
+    public List<CustomCliDefinition> CustomClis { get; init; } = [];
+}
+
+public sealed record CustomCliDefinition
+{
+    public bool Enabled { get; init; } = true;
+
+    public string Name { get; init; } = "";
+
+    public string Source { get; init; } = "";
+
+    public string ConfigPath { get; init; } = "";
+
+    public string Format { get; init; } = "claude";
+
+    public string ConfigKey { get; init; } = "hooks";
+}
+
+public sealed record RemoteSettings
+{
+    public bool AutoConnectEnabled { get; init; } = true;
+
+    public List<RemoteHostSettings> Hosts { get; init; } = [];
+}
+
+public sealed record RemoteHostSettings
+{
+    public string Id { get; init; } = Guid.NewGuid().ToString("N");
+
+    public string Name { get; init; } = "";
+
+    public string Host { get; init; } = "";
+
+    public string User { get; init; } = "";
+
+    public int Port { get; init; } = 22;
+
+    public string IdentityFile { get; init; } = "";
+
+    public bool AutoConnect { get; init; } = true;
+
+    public string SshAuthSock { get; init; } = "";
+}
+
+public sealed record BuddySettings
+{
+    public bool Enabled { get; init; }
+
+    public int SyncIntervalSeconds { get; init; } = 5;
+
+    public int ScreenBrightnessPercent { get; init; } = BuddyProtocol.DefaultBrightnessPercent;
+
+    public string ScreenOrientation { get; init; } = "up";
+
+    public string SelectedBuddyIdentifier { get; init; } = "";
+
+    public string SelectedBuddyName { get; init; } = "";
+}
+
+public sealed record UpdateSettings
+{
+    public string Repository { get; init; } = "sinoser/CopilotIsland";
+
+    public string FeedUrl { get; init; } = "";
+
+    public bool IncludePrerelease { get; init; }
+
+    public int CheckTimeoutSeconds { get; init; } = 10;
+}
+
 public enum ShortcutAction
 {
     TogglePanel,
@@ -159,4 +248,3 @@ public static class ShortcutDefaults
         ];
     }
 }
-

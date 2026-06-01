@@ -62,13 +62,18 @@ if (Console.IsInputRedirected)
     var count = 0;
     while (await Console.In.ReadLineAsync() is { } line)
     {
+        line = line.TrimStart('\uFEFF');
         if (string.IsNullOrWhiteSpace(line))
         {
             continue;
         }
 
-        IslandEventSerializer.Deserialize(line);
-        await SendLineAsync(line, waitForResponse: false);
+        if (!await HandleInputLineAsync(line, args))
+        {
+            Console.Error.WriteLine("Skipped unrecognized hook payload.");
+            continue;
+        }
+
         count++;
     }
 
@@ -82,8 +87,66 @@ Console.Error.WriteLine("  CopilotIsland.Bridge approval-sample");
 Console.Error.WriteLine("  CopilotIsland.Bridge question-sample");
 Console.Error.WriteLine("  CopilotIsland.Bridge respond-approval <sessionId> <allow|alwaysAllow|deny>");
 Console.Error.WriteLine("  CopilotIsland.Bridge respond-question <sessionId> [--select option] [--text text] [--skip]");
-Console.Error.WriteLine("  type events.jsonl | CopilotIsland.Bridge");
+Console.Error.WriteLine("  type events.jsonl | CopilotIsland.Bridge [--source source] [--event eventName] [--session sessionId]");
 return 2;
+
+static async Task<bool> HandleInputLineAsync(string line, string[] arguments)
+{
+    IslandEvent? serializedEvent = null;
+    try
+    {
+        serializedEvent = IslandEventSerializer.Deserialize(line);
+    }
+    catch
+    {
+    }
+
+    if (serializedEvent is not null)
+    {
+        await SendLineAsync(line, waitForResponse: false);
+        return true;
+    }
+
+    var context = new HookPayloadParseContext(
+        ParseNamedArgument(arguments, "--source") ?? "custom",
+        EventName: ParseNamedArgument(arguments, "--event"),
+        Cwd: Environment.CurrentDirectory,
+        SessionId: ParseNamedArgument(arguments, "--session"));
+    var islandEvent = HookPayloadParser.Parse(line, context);
+    if (islandEvent is null)
+    {
+        return false;
+    }
+
+    switch (islandEvent)
+    {
+        case ApprovalRequestedEvent approval:
+        {
+            var response = await SendRequestAsync(new ApprovalRequestBridgeMessage(approval));
+            if (response is ApprovalBridgeResponse approvalResponse)
+            {
+                Console.WriteLine(approvalResponse.Approval.ProviderResponseJson);
+                return true;
+            }
+
+            return false;
+        }
+        case QuestionRequestedEvent question:
+        {
+            var response = await SendRequestAsync(new QuestionRequestBridgeMessage(question));
+            if (response is QuestionBridgeResponse questionResponse)
+            {
+                Console.WriteLine(questionResponse.Question.ProviderResponseJson);
+                return true;
+            }
+
+            return false;
+        }
+        default:
+            await SendEventAsync(islandEvent);
+            return true;
+    }
+}
 
 static async Task SendEventAsync(IslandEvent islandEvent)
 {
@@ -195,7 +258,7 @@ static int WriteResponseError(BridgeResponse? response)
 static IReadOnlyList<string> ParseSelectedOptions(string[] arguments)
 {
     var values = new List<string>();
-    for (var index = 2; index < arguments.Length; index++)
+    for (var index = 0; index < arguments.Length; index++)
     {
         if (string.Equals(arguments[index], "--select", StringComparison.OrdinalIgnoreCase)
             && index + 1 < arguments.Length)
@@ -210,7 +273,7 @@ static IReadOnlyList<string> ParseSelectedOptions(string[] arguments)
 
 static string? ParseNamedArgument(string[] arguments, string name)
 {
-    for (var index = 2; index < arguments.Length; index++)
+    for (var index = 0; index < arguments.Length; index++)
     {
         if (string.Equals(arguments[index], name, StringComparison.OrdinalIgnoreCase)
             && index + 1 < arguments.Length)

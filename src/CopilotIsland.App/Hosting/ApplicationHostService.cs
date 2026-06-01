@@ -1,5 +1,6 @@
 using CopilotIsland.App.Views;
 using CopilotIsland.App.Services.Interfaces;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -9,8 +10,13 @@ namespace CopilotIsland.App.Hosting;
 public sealed class ApplicationHostService(
     IServiceProvider serviceProvider,
     IIslandSoundService soundService,
+    ISettingsWindowService settingsWindowService,
+    IConfiguration configuration,
     ILogger<ApplicationHostService> logger) : IHostedService
 {
+    private const string CaptureTargetConfigurationKey = "COPILOTISLAND_CAPTURE_TARGET";
+    private const string SettingsCaptureTarget = "settings";
+
     public Task StartAsync(CancellationToken cancellationToken)
     {
         var overlay = serviceProvider.GetRequiredService<MainWindow>();
@@ -19,6 +25,18 @@ public sealed class ApplicationHostService(
         overlay.Show();
         overlay.Activate();
         soundService.PlayBoot();
+
+        if (string.Equals(
+            configuration[CaptureTargetConfigurationKey],
+            SettingsCaptureTarget,
+            StringComparison.OrdinalIgnoreCase))
+        {
+            overlay.Dispatcher.BeginInvoke((Action)settingsWindowService.Show);
+            logger.LogInformation(
+                "Queued settings window startup for {ConfigurationKey}={CaptureTarget}.",
+                CaptureTargetConfigurationKey,
+                SettingsCaptureTarget);
+        }
 
         logger.LogInformation("Copilot Island overlay window started.");
         return Task.CompletedTask;
