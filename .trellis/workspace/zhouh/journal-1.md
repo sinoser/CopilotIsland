@@ -137,3 +137,37 @@ Moved app CLI icons and notification sounds from example-linked resources into C
 ### Next Steps
 
 - None - task complete
+
+
+## Session 5: Chinese and English localization
+
+**Date**: 2026-06-02
+**Task**: Chinese and English localization
+**Branch**: `main`
+
+### Summary
+
+Added zh-CN/en-US localization defaults, UI language refresh, visual baselines, and Trellis task notes.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `4ca9a10` | (see git log) |
+| `f6fc332` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
