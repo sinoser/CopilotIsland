@@ -45,7 +45,7 @@ public sealed class TrayIconServiceTests
         trayIcon.DoubleClick!.Invoke();
 
         Assert.Equal(
-            ["toggle-panel", "settings", "reinstall-hooks", "export-diagnostics", "check-updates", "quit", "toggle-panel"],
+            ["toggle-panel", "settings", "reinstall-hooks", "export-diagnostics", "check-updates", "quit", "settings"],
             commands.Calls);
     }
 

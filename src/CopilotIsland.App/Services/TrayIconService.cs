@@ -65,7 +65,7 @@ public sealed class TrayIconService(
             return;
         }
 
-        trayIcon.Show("CopilotIsland", CreateMenu(), commandService.TogglePanel);
+        trayIcon.Show("CopilotIsland", CreateMenu(), commandService.ShowSettings);
         logger.LogInformation("Tray icon service started.");
     }
 
