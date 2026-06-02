@@ -54,6 +54,10 @@ Forbidden in code-behind:
 
 - Bind windows to ViewModels, not Core records directly.
 - Use explicit `Mode=OneWay` for read-only or computed properties in `Run.Text`.
+- Use explicit `Mode=OneWay` for read-only indexer bindings such as
+  `Text[SettingsOverview]`. WPF may otherwise infer `TwoWay` for writable
+  dependency properties such as `Window.Title`, `Button.Content`, or
+  `DataGridColumn.Header` and throw when the indexer has no setter.
 - Keep fixed-format overlay dimensions stable with width/max-width constraints.
 - Keep body state switching driven by `Surface.Kind` until dedicated controls are introduced.
 
@@ -205,6 +209,11 @@ The current capture set is:
 `settings` is opened by setting `COPILOTISLAND_CAPTURE_TARGET=settings` for
 the capture run. The capture script must select the settings window rather than
 the smaller overlay window when both are visible.
+When `settings` is captured through `PrintWindow`, the app may force WPF
+software rendering for that capture-only environment key. Without that guard,
+the window can contain a valid UI Automation tree while the captured client
+area is blank white. The capture script must reject settings captures that lack
+dark client-area pixels; a title bar alone is not valid visual evidence.
 
 Do not claim visual parity from build/tests alone. Build/tests prove the UI can
 load; the contact sheet proves the visible state is inspectable.

@@ -14,6 +14,8 @@ layout stable, bindings explicit, and state projection testable.
 - Bind XAML to ViewModels, not raw Core fixture records.
 - Keep visual constants in resources or ViewModel projection, not scattered literals.
 - Use `Mode=OneWay` for read-only computed properties in `Run.Text`.
+- Use `Mode=OneWay` for read-only localization/indexer bindings on writable
+  WPF dependency properties.
 - Keep fixed overlay sections constrained with explicit width/max-width/min-width values.
 - Use converter classes only for small display transformations.
 - Put state transitions and provider data flow in services/ViewModels.
@@ -46,6 +48,7 @@ Before declaring a WPF UI change done:
 | Root state replacement | unit test `PropertyChanged` notifications |
 | New service registration | composition test |
 | XAML namespace/resource move | `dotnet build` |
+| Localization/indexer binding change | build + settings-window startup capture |
 | Animation token resource change | resource dictionary test |
 | Surface-specific UI change | runtime smoke for relevant surface |
 
@@ -61,6 +64,29 @@ Before declaring a WPF UI change done:
 
 ```powershell
 rg "PanelWidth|CompactTitle|CompactDetail|CompactSource" src tests
+```
+
+### Common Mistake: Read-Only Indexer Binding Defaults To TwoWay
+
+**Symptom**: `SettingsWindow.Show()` starts successfully until layout, then the
+process exits with `InvalidOperationException` saying WPF cannot create a
+`TwoWay` or `OneWayToSource` binding for a read-only `Item` property.
+
+**Cause**: A read-only indexer binding such as `Text[Save]` is used on a
+writable property like `Button.Content`, `Window.Title`, or
+`DataGridColumn.Header` without an explicit binding mode.
+
+**Fix**: make the binding one-way:
+
+```xml
+<Button Content="{Binding Text[Save], Mode=OneWay}" />
+```
+
+For data-grid column headers that use a proxy, the header binding also needs
+the explicit mode:
+
+```xml
+<DataGridTextColumn Header="{Binding Data.Text[Name], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" />
 ```
 
 ### Common Mistake: Window Construction In MTA Unit Tests

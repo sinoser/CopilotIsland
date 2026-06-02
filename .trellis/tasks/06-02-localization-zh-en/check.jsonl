@@ -1,0 +1,7 @@
+{"_example": "Fill with {\"file\": \"<path>\", \"reason\": \"<why>\"}. Put spec/research files only — no code paths. Run `python .trellis/scripts/get_context.py --mode packages` to list available specs. Delete this line once real entries are added."}
+{"file":".trellis/spec/frontend/index.md","reason":"Frontend spec index for checking WPF localization"}
+{"file":".trellis/spec/frontend/component-guidelines.md","reason":"WPF binding/resource and visual validation expectations"}
+{"file":".trellis/spec/frontend/directory-structure.md","reason":"App service/ViewModel folder and namespace contracts"}
+{"file":".trellis/spec/frontend/state-management.md","reason":"Settings, ViewModel, service-boundary contracts"}
+{"file":".trellis/spec/frontend/type-safety.md","reason":"C# interface and strongly typed app service conventions"}
+{"file":".trellis/spec/frontend/quality-guidelines.md","reason":"Build, test, and visual quality requirements"}
