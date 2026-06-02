@@ -74,7 +74,12 @@ Window creation/show/activation belongs in `Hosting/ApplicationHostService`.
 ## Resource Organization
 
 - Global tokens and styles go under `Resources/Styles/`.
-- Provider icons and sound assets may be linked from `example/` in the app project file while the port is in progress.
+- Provider icons go under `Resources/cli-icons/`.
+- Built-in notification sounds go under `Resources/sounds/`.
+- `CopilotIsland.App.csproj` must include App resources from inside
+  `src/CopilotIsland.App/Resources/`; do not link build/runtime resources from
+  the temporary `example/` reference project, because that directory is expected
+  to be removable.
 - XAML must reference resource dictionaries by their current folder path, for example:
 
 ```xml
