@@ -10,6 +10,8 @@ namespace CopilotIsland.App.Services;
 public sealed class ApplicationCommandService(
     IIslandStateService stateService,
     IPromptResponseService promptResponseService,
+    ISettingsService settingsService,
+    IOverlayWindowService overlayWindowService,
     ISettingsWindowService settingsWindowService,
     IHookManagementService hookManagementService,
     IDiagnosticsExportService diagnosticsExportService,
@@ -61,11 +63,20 @@ public sealed class ApplicationCommandService(
         var dispatcher = WpfApplication.Current?.Dispatcher;
         if (dispatcher is null || dispatcher.CheckAccess())
         {
-            TogglePanelOnDispatcher();
+            overlayWindowService.Toggle();
             return;
         }
 
-        dispatcher.BeginInvoke(TogglePanelOnDispatcher);
+        dispatcher.BeginInvoke(overlayWindowService.Toggle);
+    }
+
+    public void ToggleSound()
+    {
+        var updated = settingsService.Update(current => current with
+        {
+            Sound = current.Sound with { Enabled = !current.Sound.Enabled },
+        });
+        logger.LogInformation("Sound notifications are now {SoundEnabled}.", updated.Sound.Enabled);
     }
 
     public void ShowSettings()
@@ -196,21 +207,4 @@ public sealed class ApplicationCommandService(
         });
     }
 
-    private static void TogglePanelOnDispatcher()
-    {
-        var window = WpfApplication.Current?.MainWindow;
-        if (window is null)
-        {
-            return;
-        }
-
-        if (window.IsVisible)
-        {
-            window.Hide();
-            return;
-        }
-
-        window.Show();
-        window.Activate();
-    }
 }

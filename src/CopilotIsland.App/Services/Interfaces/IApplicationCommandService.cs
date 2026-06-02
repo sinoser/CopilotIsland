@@ -13,6 +13,8 @@ public interface IApplicationCommandService
 
     void TogglePanel();
 
+    void ToggleSound();
+
     void ShowSettings();
 
     void ReinstallHooks();

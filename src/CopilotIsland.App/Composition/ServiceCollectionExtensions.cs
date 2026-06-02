@@ -35,6 +35,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISettingsService, SettingsService>();
         services.AddSingleton<ILocalizationService, LocalizationService>();
         services.AddSingleton<IIslandSoundService, IslandSoundService>();
+        services.AddSingleton<OverlayWindowService>();
+        services.AddSingleton<IOverlayWindowService>(provider => provider.GetRequiredService<OverlayWindowService>());
         services.AddSingleton<ISettingsWindowService, SettingsWindowService>();
         services.AddSingleton<IWindowsProviderHookInstaller, WindowsProviderHookInstaller>();
         services.AddSingleton<IHookManagementService, HookManagementService>();
@@ -66,6 +68,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TrayIconService>();
         services.AddSingleton<ITrayService>(provider => provider.GetRequiredService<TrayIconService>());
         services.AddHostedService(provider => provider.GetRequiredService<TrayIconService>());
+        services.AddHostedService<OverlayAutoHideService>();
         services.AddSingleton<GlobalShortcutService>();
         services.AddSingleton<IShortcutService>(provider => provider.GetRequiredService<GlobalShortcutService>());
         services.AddHostedService(provider => provider.GetRequiredService<GlobalShortcutService>());

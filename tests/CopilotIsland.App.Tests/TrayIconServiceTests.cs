@@ -28,6 +28,7 @@ public sealed class TrayIconServiceTests
         Assert.Equal("CopilotIsland", trayIcon.Text);
         Assert.Collection(
             trayIcon.MenuItems,
+            item => AssertMenuItem(item, "显示/隐藏面板", isSeparator: false),
             item => AssertMenuItem(item, "设置...", isSeparator: false),
             item => AssertMenuItem(item, "重新安装 Hooks", isSeparator: false),
             item => AssertMenuItem(item, "导出诊断", isSeparator: false),
@@ -39,11 +40,12 @@ public sealed class TrayIconServiceTests
         trayIcon.MenuItems[1].Execute!.Invoke();
         trayIcon.MenuItems[2].Execute!.Invoke();
         trayIcon.MenuItems[3].Execute!.Invoke();
-        trayIcon.MenuItems[5].Execute!.Invoke();
+        trayIcon.MenuItems[4].Execute!.Invoke();
+        trayIcon.MenuItems[6].Execute!.Invoke();
         trayIcon.DoubleClick!.Invoke();
 
         Assert.Equal(
-            ["settings", "reinstall-hooks", "export-diagnostics", "check-updates", "quit", "toggle-panel"],
+            ["toggle-panel", "settings", "reinstall-hooks", "export-diagnostics", "check-updates", "quit", "toggle-panel"],
             commands.Calls);
     }
 
@@ -104,6 +106,7 @@ public sealed class TrayIconServiceTests
 
         Assert.Collection(
             trayIcon.MenuItems,
+            item => AssertMenuItem(item, "Show/Hide Panel", isSeparator: false),
             item => AssertMenuItem(item, "Settings...", isSeparator: false),
             item => AssertMenuItem(item, "Reinstall Hooks", isSeparator: false),
             item => AssertMenuItem(item, "Export Diagnostics", isSeparator: false),
@@ -175,6 +178,11 @@ public sealed class TrayIconServiceTests
         public void TogglePanel()
         {
             Calls.Add("toggle-panel");
+        }
+
+        public void ToggleSound()
+        {
+            Calls.Add("toggle-sound");
         }
 
         public void ShowSettings()

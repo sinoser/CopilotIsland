@@ -132,6 +132,7 @@ public enum AppText
     Key,
     SupportedCustomFormats,
     TraySettings,
+    TrayTogglePanel,
     TrayReinstallHooks,
     TrayExportDiagnostics,
     TrayCheckUpdates,

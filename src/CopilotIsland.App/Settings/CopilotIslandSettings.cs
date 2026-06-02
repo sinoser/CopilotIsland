@@ -40,7 +40,7 @@ public sealed record BehaviorSettings
 {
     public bool HideInFullscreen { get; init; } = true;
 
-    public bool HideWhenNoSession { get; init; }
+    public bool HideWhenNoSession { get; init; } = true;
 
     public bool SmartSuppress { get; init; } = true;
 

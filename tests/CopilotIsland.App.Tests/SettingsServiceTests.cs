@@ -19,6 +19,7 @@ public sealed class SettingsServiceTests
         Assert.False(settings.Sound.Enabled);
         Assert.Equal(50, settings.Sound.Volume);
         Assert.True(settings.Sound.TaskComplete);
+        Assert.True(settings.Behavior.HideWhenNoSession);
         Assert.True(settings.Behavior.SmartSuppress);
         Assert.True(settings.Behavior.AutoExpandOnCompletion);
         Assert.Equal("claude", settings.Display.DefaultSource);

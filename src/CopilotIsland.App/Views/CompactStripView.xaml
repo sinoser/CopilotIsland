@@ -97,9 +97,21 @@
             <StackPanel Orientation="Horizontal"
                         Margin="8,0,0,0"
                         Style="{StaticResource ExpandedOnlyVisibility}">
-                <Button Content="S" ToolTip="{Binding SoundTooltip}" Style="{StaticResource IslandIconButton}" />
-                <Button Content="G" Margin="5,0,0,0" ToolTip="{Binding SettingsTooltip}" Style="{StaticResource IslandIconButton}" />
-                <Button Content="Q" Margin="5,0,0,0" ToolTip="{Binding QuitTooltip}" Foreground="#FFFF7777" Style="{StaticResource IslandIconButton}" />
+                <Button Content="S"
+                        Command="{Binding ToggleSoundCommand}"
+                        ToolTip="{Binding SoundTooltip}"
+                        Style="{StaticResource IslandIconButton}" />
+                <Button Content="G"
+                        Command="{Binding ShowSettingsCommand}"
+                        Margin="5,0,0,0"
+                        ToolTip="{Binding SettingsTooltip}"
+                        Style="{StaticResource IslandIconButton}" />
+                <Button Content="Q"
+                        Command="{Binding QuitCommand}"
+                        Margin="5,0,0,0"
+                        ToolTip="{Binding QuitTooltip}"
+                        Foreground="#FFFF7777"
+                        Style="{StaticResource IslandIconButton}" />
             </StackPanel>
         </StackPanel>
     </Grid>

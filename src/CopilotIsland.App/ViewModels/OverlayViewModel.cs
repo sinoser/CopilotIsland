@@ -185,7 +185,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         NotifyPresentationSurfaceChanged();
     }
 
-    private bool CanHoverExpand => State.Surface.Kind is IslandSurfaceKind.Collapsed or IslandSurfaceKind.Idle;
+    private bool CanHoverExpand => State.Surface.Kind is IslandSurfaceKind.Collapsed && Sessions.Count > 0;
 
     private async Task ExpandAfterHoverDelayAsync(CancellationToken cancellationToken)
     {
@@ -268,6 +268,30 @@ public sealed partial class OverlayViewModel : ObservableObject
         QuestionFreeText = string.Empty;
         OnPropertyChanged(nameof(QuestionOptions));
         OnPropertyChanged(nameof(IsQuestionFreeTextVisible));
+    }
+
+    [RelayCommand]
+    private void ToggleSound()
+    {
+        commandService.ToggleSound();
+    }
+
+    [RelayCommand]
+    private void TogglePanel()
+    {
+        commandService.TogglePanel();
+    }
+
+    [RelayCommand]
+    private void ShowSettings()
+    {
+        commandService.ShowSettings();
+    }
+
+    [RelayCommand]
+    private void Quit()
+    {
+        commandService.Quit();
     }
 
     [RelayCommand]

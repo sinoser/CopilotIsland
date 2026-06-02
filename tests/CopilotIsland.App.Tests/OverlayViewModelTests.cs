@@ -199,7 +199,7 @@ public sealed class OverlayViewModelTests
     }
 
     [Fact]
-    public async Task HoverLeaveAfterExpansion_ReturnsToUnderlyingCompactSurface()
+    public async Task HoverIdleSurface_DoesNotExpandWithoutSessions()
     {
         var viewModel = new OverlayViewModel(
             new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.Idle)),
@@ -214,6 +214,23 @@ public sealed class OverlayViewModelTests
         Assert.False(viewModel.IsHoverExpanded);
         Assert.Equal(IslandSurfaceKind.Idle, viewModel.Surface.Kind);
         Assert.Equal(190, viewModel.PanelWidth);
+    }
+
+    [Fact]
+    public void OverlayCommands_RouteToApplicationCommandService()
+    {
+        var commandService = new RecordingCommandService();
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.SessionList)),
+            commandService,
+            CreateLocalization());
+
+        viewModel.TogglePanelCommand.Execute(null);
+        viewModel.ToggleSoundCommand.Execute(null);
+        viewModel.ShowSettingsCommand.Execute(null);
+        viewModel.QuitCommand.Execute(null);
+
+        Assert.Equal(["toggle-panel", "toggle-sound", "settings", "quit"], commandService.Calls);
     }
 
     [Theory]
@@ -297,6 +314,8 @@ public sealed class OverlayViewModelTests
 
     private sealed class RecordingCommandService : IApplicationCommandService
     {
+        public List<string> Calls { get; } = [];
+
         public string? ApprovalSessionId { get; private set; }
 
         public ApprovalDecision? ApprovalDecision { get; private set; }
@@ -311,6 +330,7 @@ public sealed class OverlayViewModelTests
 
         public void Execute(CopilotIsland.App.Settings.ShortcutAction action)
         {
+            Calls.Add($"execute:{action}");
         }
 
         public void ResolveApproval(string sessionId, ApprovalDecision decision)
@@ -329,26 +349,37 @@ public sealed class OverlayViewModelTests
 
         public void TogglePanel()
         {
+            Calls.Add("toggle-panel");
+        }
+
+        public void ToggleSound()
+        {
+            Calls.Add("toggle-sound");
         }
 
         public void ShowSettings()
         {
+            Calls.Add("settings");
         }
 
         public void ReinstallHooks()
         {
+            Calls.Add("reinstall-hooks");
         }
 
         public void ExportDiagnostics()
         {
+            Calls.Add("export-diagnostics");
         }
 
         public void CheckForUpdates()
         {
+            Calls.Add("check-updates");
         }
 
         public void Quit()
         {
+            Calls.Add("quit");
         }
     }
 

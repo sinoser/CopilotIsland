@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using CopilotIsland.App.Services.Interfaces;
 using CopilotIsland.Core;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -10,8 +11,11 @@ namespace CopilotIsland.App.Services;
 public sealed class SessionPersistenceService(
     IIslandStateService stateService,
     ISettingsService settingsService,
+    IConfiguration configuration,
     ILogger<SessionPersistenceService> logger) : ISessionPersistenceService, IHostedService, IDisposable
 {
+    private const string SurfaceConfigurationKey = "COPILOTISLAND_SURFACE";
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
@@ -33,7 +37,7 @@ public sealed class SessionPersistenceService(
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        var restored = RestoreSessions();
+        var restored = HasExplicitSurfaceFixture ? 0 : RestoreSessions();
         lock (gate)
         {
             snapshot = snapshot with
@@ -44,6 +48,13 @@ public sealed class SessionPersistenceService(
         }
 
         stateService.StateChanged += OnStateChanged;
+        if (HasExplicitSurfaceFixture)
+        {
+            logger.LogInformation(
+                "Skipped persisted session restore because {ConfigurationKey} is set.",
+                SurfaceConfigurationKey);
+        }
+
         return Task.CompletedTask;
     }
 
@@ -85,6 +96,9 @@ public sealed class SessionPersistenceService(
             saveTimer = new Timer(_ => SaveNow(), null, TimeSpan.FromSeconds(2), Timeout.InfiniteTimeSpan);
         }
     }
+
+    private bool HasExplicitSurfaceFixture =>
+        !string.IsNullOrWhiteSpace(configuration[SurfaceConfigurationKey]);
 
     private int RestoreSessions()
     {

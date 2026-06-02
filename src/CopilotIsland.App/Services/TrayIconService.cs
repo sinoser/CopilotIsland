@@ -79,6 +79,7 @@ public sealed class TrayIconService(
     {
         return
         [
+            new WindowsTrayMenuItem(localizationService.Text(AppText.TrayTogglePanel), commandService.TogglePanel),
             new WindowsTrayMenuItem(localizationService.Text(AppText.TraySettings), commandService.ShowSettings),
             new WindowsTrayMenuItem(localizationService.Text(AppText.TrayReinstallHooks), commandService.ReinstallHooks),
             new WindowsTrayMenuItem(localizationService.Text(AppText.TrayExportDiagnostics), commandService.ExportDiagnostics),

@@ -26,7 +26,9 @@ public sealed class IslandStateService : IIslandStateService
         this.terminalVisibilityService = terminalVisibilityService;
 
         var surfaceName = configuration[SurfaceConfigurationKey];
-        var initialState = DesignTimeIslandState.Create(surfaceName);
+        var initialState = string.IsNullOrWhiteSpace(surfaceName)
+            ? IslandViewState.Empty
+            : DesignTimeIslandState.Create(surfaceName);
         store = new IslandStateStore(initialState);
         store.StateChanged += (_, state) => StateChanged?.Invoke(this, state);
 

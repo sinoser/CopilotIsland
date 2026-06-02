@@ -154,6 +154,10 @@ public sealed class BuddyDeviceServiceTests
         {
         }
 
+        public void ToggleSound()
+        {
+        }
+
         public void ShowSettings()
         {
         }

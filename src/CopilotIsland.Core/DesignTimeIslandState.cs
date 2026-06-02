@@ -6,7 +6,11 @@ public sealed record IslandViewState(
     IReadOnlyDictionary<string, SessionSnapshot> Sessions,
     ApprovalRequestSnapshot? PendingApproval = null,
     QuestionRequestSnapshot? PendingQuestion = null,
-    string? CompletedSessionId = null);
+    string? CompletedSessionId = null)
+{
+    public static IslandViewState Empty { get; } =
+        new(IslandSurface.Idle, null, new Dictionary<string, SessionSnapshot>());
+}
 
 public static class DesignTimeIslandState
 {

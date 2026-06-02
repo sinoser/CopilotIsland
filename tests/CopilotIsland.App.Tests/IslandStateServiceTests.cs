@@ -11,6 +11,21 @@ namespace CopilotIsland.App.Tests;
 public sealed class IslandStateServiceTests
 {
     [Fact]
+    public void GetCurrentState_WithoutSurfaceConfiguration_UsesProductionIdleState()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+        var service = new IslandStateService(
+            configuration,
+            NullLogger<IslandStateService>.Instance);
+
+        var state = service.GetCurrentState();
+
+        Assert.Equal(IslandSurfaceKind.Idle, state.Surface.Kind);
+        Assert.Null(state.ActiveSessionId);
+        Assert.Empty(state.Sessions);
+    }
+
+    [Fact]
     public void GetCurrentState_UsesSurfaceFromConfiguration()
     {
         var configuration = new ConfigurationBuilder()
@@ -74,7 +89,12 @@ public sealed class IslandStateServiceTests
     [Fact]
     public void Apply_QueuesCompletionBehindVisibleCompletionAndShowsAfterSurfaceChanges()
     {
-        var configuration = new ConfigurationBuilder().Build();
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["COPILOTISLAND_SURFACE"] = "session-list",
+            })
+            .Build();
         var service = new IslandStateService(
             configuration,
             NullLogger<IslandStateService>.Instance,
@@ -116,7 +136,12 @@ public sealed class IslandStateServiceTests
     [Fact]
     public void Apply_WhenSmartSuppressMatchesVisibleSession_IgnoresCompletionPopup()
     {
-        var configuration = new ConfigurationBuilder().Build();
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["COPILOTISLAND_SURFACE"] = "session-list",
+            })
+            .Build();
         var visibility = new RecordingTerminalVisibilityService
         {
             IsVisible = true,

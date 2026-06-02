@@ -27,6 +27,7 @@ public sealed class AppCompositionTests
         AssertRegistered<IIslandStateService>(services);
         AssertRegistered<IPromptResponseService>(services);
         AssertRegistered<IOverlayPlacementService>(services);
+        AssertRegistered<IOverlayWindowService>(services);
         AssertRegistered<ISettingsService>(services);
         AssertRegistered<ILocalizationService>(services);
         AssertRegistered<IIslandSoundService>(services);
@@ -50,6 +51,7 @@ public sealed class AppCompositionTests
         AssertRegistered<MainWindow>(services);
         AssertHosted<ApplicationHostService>(services);
         AssertHosted<IslandBridgeListenerService>(services);
+        AssertHosted<OverlayAutoHideService>(services);
         AssertRegistered<SessionPersistenceService>(services);
         AssertRegistered<RemoteHookRelayService>(services);
         AssertRegistered<SessionDiscoveryService>(services);

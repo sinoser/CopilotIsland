@@ -19,9 +19,12 @@ public sealed class ApplicationCommandServiceTests
         var updates = new RecordingUpdateCheckService();
         var sound = new RecordingIslandSoundService();
         var terminal = new RecordingTerminalActivationService();
+        var settingsService = new FixedSettingsService();
         var service = new ApplicationCommandService(
             new FixedIslandStateService(DesignTimeIslandState.Create()),
             new RecordingPromptResponseService(),
+            settingsService,
+            new RecordingOverlayWindowService(),
             settings,
             hooks,
             diagnostics,
@@ -39,6 +42,35 @@ public sealed class ApplicationCommandServiceTests
         Assert.True(hooks.WasReinstalled);
         Assert.True(diagnostics.WasExported);
         Assert.True(updates.WasChecked);
+    }
+
+    [Fact]
+    public void TogglePanel_RoutesToOverlayWindowService()
+    {
+        var overlay = new RecordingOverlayWindowService();
+        var service = CreateService(
+            DesignTimeIslandState.Create(),
+            overlayWindowService: overlay);
+
+        service.Execute(ShortcutAction.TogglePanel);
+
+        Assert.True(overlay.WasToggled);
+    }
+
+    [Fact]
+    public void ToggleSound_TogglesPersistedSoundSetting()
+    {
+        var settings = new FixedSettingsService(new CopilotIslandSettings
+        {
+            Sound = new SoundSettings { Enabled = false },
+        });
+        var service = CreateService(
+            DesignTimeIslandState.Create(),
+            settingsService: settings);
+
+        service.ToggleSound();
+
+        Assert.True(settings.Current.Sound.Enabled);
     }
 
     [Fact]
@@ -79,12 +111,16 @@ public sealed class ApplicationCommandServiceTests
 
     private static ApplicationCommandService CreateService(
         IslandViewState state,
+        FixedSettingsService? settingsService = null,
+        RecordingOverlayWindowService? overlayWindowService = null,
         RecordingIslandSoundService? soundService = null,
         RecordingTerminalActivationService? terminalActivationService = null)
     {
         return new ApplicationCommandService(
             new FixedIslandStateService(state),
             new RecordingPromptResponseService(),
+            settingsService ?? new FixedSettingsService(),
+            overlayWindowService ?? new RecordingOverlayWindowService(),
             new RecordingSettingsWindowService(),
             new RecordingHookManagementService(),
             new RecordingDiagnosticsExportService(),
@@ -107,6 +143,20 @@ public sealed class ApplicationCommandServiceTests
         }
     }
 
+    private sealed class FixedSettingsService(CopilotIslandSettings? settings = null) : ISettingsService
+    {
+        public event EventHandler<CopilotIslandSettings>? SettingsChanged;
+
+        public CopilotIslandSettings Current { get; private set; } = settings ?? new CopilotIslandSettings();
+
+        public CopilotIslandSettings Update(Func<CopilotIslandSettings, CopilotIslandSettings> update)
+        {
+            Current = update(Current);
+            SettingsChanged?.Invoke(this, Current);
+            return Current;
+        }
+    }
+
     private sealed class RecordingPromptResponseService : IPromptResponseService
     {
         public Task<ApprovalResponseSnapshot> RequestApprovalAsync(
@@ -126,6 +176,29 @@ public sealed class ApplicationCommandServiceTests
         public bool ResolveApproval(string sessionId, ApprovalDecision decision) => true;
 
         public bool ResolveQuestion(string sessionId, IReadOnlyList<string> selectedOptions, string? freeText, bool skipped) => true;
+    }
+
+    private sealed class RecordingOverlayWindowService : IOverlayWindowService
+    {
+        public bool IsVisible { get; private set; }
+
+        public bool WasToggled { get; private set; }
+
+        public void Show()
+        {
+            IsVisible = true;
+        }
+
+        public void Hide()
+        {
+            IsVisible = false;
+        }
+
+        public void Toggle()
+        {
+            WasToggled = true;
+            IsVisible = !IsVisible;
+        }
     }
 
     private sealed class RecordingSettingsWindowService : ISettingsWindowService

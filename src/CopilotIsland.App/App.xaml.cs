@@ -14,7 +14,7 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        ShutdownMode = ShutdownMode.OnMainWindowClose;
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         host = CreateHost(e.Args);
         host.Start();
