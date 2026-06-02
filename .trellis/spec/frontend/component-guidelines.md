@@ -49,6 +49,8 @@ Forbidden in code-behind:
 - Raw environment/config reads.
 - Direct `new` of ViewModels or services.
 - Direct Win32 calls; wrap them in `CopilotIsland.Windows` and app services.
+- Overlay show/hide/quit behavior in button click handlers; route visible
+  controls through ViewModel commands and `IApplicationCommandService`.
 
 ## XAML Binding Contract
 
@@ -217,6 +219,11 @@ dark client-area pixels; a title bar alone is not valid visual evidence.
 
 Do not claim visual parity from build/tests alone. Build/tests prove the UI can
 load; the contact sheet proves the visible state is inspectable.
+
+Visible overlay controls are part of the production interaction contract, not
+fixtures. Any button rendered in `CompactStripView` or another overlay surface
+must have a command binding and a covered service path. Remove staged controls
+until their command exists.
 
 ## Window Bounds Contract
 

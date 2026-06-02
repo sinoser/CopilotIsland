@@ -20,6 +20,7 @@ ViewModels.
 | Window placement and monitor work area | `IOverlayPlacementService` implementation |
 | Persisted app preferences | `ISettingsService` and `CopilotIslandSettings` |
 | Tray/shortcut command actions | `IApplicationCommandService` |
+| Overlay window visibility | `IOverlayWindowService` and `OverlayAutoHideService` |
 | Question option/free-text selection | `OverlayViewModel` and `QuestionOptionViewModel` |
 | Settings window editing state | `SettingsWindowViewModel` and row-level editor view models |
 
@@ -100,6 +101,27 @@ Service interfaces live in `CopilotIsland.App.Services.Interfaces`.
 Settings, tray, shortcut, and sound flows must also enter through service
 interfaces. UI controls and tray menu items call `IApplicationCommandService`
 or a ViewModel command; they do not call platform APIs directly.
+
+Overlay show/hide/toggle behavior is a service boundary. Use
+`IOverlayWindowService` for WPF window visibility, and route visible overlay
+buttons through `OverlayViewModel` relay commands into
+`IApplicationCommandService`. Do not leave fixture buttons in production UI:
+every visible button on the overlay must have a command or be removed.
+
+Production startup must not use design-time session fixtures. `IslandStateService`
+uses `IslandViewState.Empty` when `COPILOTISLAND_SURFACE` is blank or missing;
+`DesignTimeIslandState` is only for explicit fixture surfaces used by smoke,
+capture, and tests. This prevents fake sessions from appearing in formal builds.
+
+`Behavior.HideWhenNoSession` defaults to `true` for production startup and is
+implemented by `ApplicationHostService` plus `OverlayAutoHideService`. When
+enabled, startup skips showing the overlay for an empty production state, and
+the auto-hide service hides the overlay only when there are no sessions,
+prompts, or completion cards; it restores the overlay when session activity
+appears or the setting is disabled. Explicit `COPILOTISLAND_SURFACE` fixtures
+skip both auto-hide and persisted-session restore so visual automation remains
+deterministic. Settings-window capture also shows the overlay. Tray toggle
+remains the manual recovery path.
 
 Question prompt UI selection state is App presentation state. Keep the provider
 request contract in `QuestionRequestSnapshot`, but keep transient selected
@@ -422,6 +444,20 @@ reuse in bridge/provider tests.
 
 **Fix**: keep Core as pure records/contracts and project presentation in App
 ViewModels.
+
+### Common Mistake: Design-Time Fixture Leaks Into Runtime Startup
+
+**Symptom**: launching the app shows a large always-on-top session list with
+fake Claude/Codex/Gemini sessions even though no real agent is running.
+
+**Cause**: runtime state initialization calls `DesignTimeIslandState.Create()`
+without an explicit capture/smoke fixture selector.
+
+**Fix**: initialize normal runtime with `IslandViewState.Empty`, and only call
+`DesignTimeIslandState.Create(surfaceName)` when `COPILOTISLAND_SURFACE` is
+present. Do not show the empty overlay on production startup when
+`Behavior.HideWhenNoSession=true`; tray and shortcut commands are the manual
+entry points until real session activity arrives.
 
 ### Common Mistake: Smart Suppress In Core
 
