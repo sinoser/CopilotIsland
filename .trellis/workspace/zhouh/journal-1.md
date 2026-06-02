@@ -104,3 +104,36 @@ Redesigned the WPF settings window around sidebar navigation, fixed WPF visual a
 ### Next Steps
 
 - None - task complete
+
+
+## Session 4: Vendor example resources
+
+**Date**: 2026-06-02
+**Task**: Vendor example resources
+**Branch**: `main`
+
+### Summary
+
+Moved app CLI icons and notification sounds from example-linked resources into CopilotIsland.App resources, updated project/spec references, refreshed WPF visual baselines, and verified the app can build and render without example resource links.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `fabb3cf` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
