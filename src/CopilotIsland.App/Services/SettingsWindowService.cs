@@ -8,6 +8,7 @@ namespace CopilotIsland.App.Services;
 
 public sealed class SettingsWindowService(
     ISettingsService settingsService,
+    ILocalizationService localizationService,
     ILogger<SettingsWindowService> logger) : ISettingsWindowService
 {
     private SettingsWindow? window;
@@ -32,12 +33,11 @@ public sealed class SettingsWindowService(
             return;
         }
 
-        window = new SettingsWindow(new SettingsWindowViewModel(settingsService))
-        {
-            Owner = WpfApplication.Current?.MainWindow,
-        };
+        window = new SettingsWindow(new SettingsWindowViewModel(settingsService, localizationService));
         window.Closed += (_, _) => window = null;
         window.Show();
+        window.Activate();
+        window.UpdateLayout();
         logger.LogInformation("Settings window shown.");
     }
 }

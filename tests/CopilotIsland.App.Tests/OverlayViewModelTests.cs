@@ -1,4 +1,6 @@
+using CopilotIsland.App.Services;
 using CopilotIsland.App.Services.Interfaces;
+using CopilotIsland.App.Settings;
 using CopilotIsland.App.ViewModels;
 using CopilotIsland.Core;
 
@@ -78,7 +80,8 @@ public sealed class OverlayViewModelTests
         var commandService = new RecordingCommandService();
         var viewModel = new OverlayViewModel(
             new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.ApprovalCard)),
-            commandService);
+            commandService,
+            CreateLocalization());
 
         viewModel.ResolveApprovalCommand.Execute("Allow");
 
@@ -92,7 +95,8 @@ public sealed class OverlayViewModelTests
         var commandService = new RecordingCommandService();
         var viewModel = new OverlayViewModel(
             new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.QuestionCard)),
-            commandService);
+            commandService,
+            CreateLocalization());
 
         viewModel.SkipQuestionCommand.Execute(null);
 
@@ -106,7 +110,8 @@ public sealed class OverlayViewModelTests
         var commandService = new RecordingCommandService();
         var viewModel = new OverlayViewModel(
             new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.QuestionCard)),
-            commandService);
+            commandService,
+            CreateLocalization());
 
         viewModel.ToggleQuestionOptionCommand.Execute(viewModel.QuestionOptions[1]);
         viewModel.QuestionFreeText = "Use the interactive path";
@@ -123,7 +128,8 @@ public sealed class OverlayViewModelTests
     {
         var viewModel = new OverlayViewModel(
             new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.QuestionCard)),
-            new RecordingCommandService());
+            new RecordingCommandService(),
+            CreateLocalization());
 
         viewModel.ToggleQuestionOptionCommand.Execute(viewModel.QuestionOptions[0]);
         viewModel.ToggleQuestionOptionCommand.Execute(viewModel.QuestionOptions[2]);
@@ -145,7 +151,8 @@ public sealed class OverlayViewModelTests
         };
         var viewModel = new OverlayViewModel(
             new FixedIslandStateService(questionState),
-            new RecordingCommandService());
+            new RecordingCommandService(),
+            CreateLocalization());
 
         viewModel.ToggleQuestionOptionCommand.Execute(viewModel.QuestionOptions[0]);
         viewModel.ToggleQuestionOptionCommand.Execute(viewModel.QuestionOptions[1]);
@@ -161,6 +168,7 @@ public sealed class OverlayViewModelTests
         var viewModel = new OverlayViewModel(
             new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.Collapsed)),
             new RecordingCommandService(),
+            CreateLocalization(),
             TimeSpan.FromMilliseconds(5));
 
         viewModel.BeginPointerHover();
@@ -178,6 +186,7 @@ public sealed class OverlayViewModelTests
         var viewModel = new OverlayViewModel(
             new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.Collapsed)),
             new RecordingCommandService(),
+            CreateLocalization(),
             TimeSpan.FromMilliseconds(200));
 
         viewModel.BeginPointerHover();
@@ -195,6 +204,7 @@ public sealed class OverlayViewModelTests
         var viewModel = new OverlayViewModel(
             new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.Idle)),
             new RecordingCommandService(),
+            CreateLocalization(),
             TimeSpan.FromMilliseconds(5));
 
         viewModel.BeginPointerHover();
@@ -215,6 +225,7 @@ public sealed class OverlayViewModelTests
         var viewModel = new OverlayViewModel(
             new FixedIslandStateService(DesignTimeIslandState.Create(surfaceKind)),
             new RecordingCommandService(),
+            CreateLocalization(),
             TimeSpan.FromMilliseconds(5));
 
         viewModel.BeginPointerHover();
@@ -228,7 +239,41 @@ public sealed class OverlayViewModelTests
 
     private static OverlayViewModel CreateViewModel(IIslandStateService stateService)
     {
-        return new OverlayViewModel(stateService, new RecordingCommandService());
+        return new OverlayViewModel(stateService, new RecordingCommandService(), CreateLocalization());
+    }
+
+    [Fact]
+    public void IdleFallbackLabels_DefaultToChinese()
+    {
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.Idle)),
+            new RecordingCommandService(),
+            CreateLocalization());
+
+        Assert.Equal("空闲", viewModel.CompactTitle);
+        Assert.Equal("0 个会话", viewModel.CompactDetail);
+        Assert.Equal("跳过", viewModel.SkipQuestionText);
+        Assert.Equal("确认", viewModel.ConfirmQuestionText);
+    }
+
+    [Fact]
+    public void LanguageChange_RefreshesOverlayFallbackLabels()
+    {
+        var settingsService = new FixedSettingsService(new CopilotIslandSettings());
+        var viewModel = new OverlayViewModel(
+            new FixedIslandStateService(DesignTimeIslandState.Create(IslandSurfaceKind.Idle)),
+            new RecordingCommandService(),
+            new LocalizationService(settingsService));
+
+        settingsService.Update(current => current with
+        {
+            General = current.General with { AppLanguage = "en" },
+        });
+
+        Assert.Equal("idle", viewModel.CompactTitle);
+        Assert.Equal("0 sessions", viewModel.CompactDetail);
+        Assert.Equal("Skip", viewModel.SkipQuestionText);
+        Assert.Equal("Confirm", viewModel.ConfirmQuestionText);
     }
 
     private sealed class FixedIslandStateService(IslandViewState initialState) : IIslandStateService
@@ -304,6 +349,29 @@ public sealed class OverlayViewModelTests
 
         public void Quit()
         {
+        }
+    }
+
+    private static ILocalizationService CreateLocalization(string language = "zh-CN")
+    {
+        var settingsService = new FixedSettingsService(new CopilotIslandSettings
+        {
+            General = new GeneralSettings { AppLanguage = language },
+        });
+        return new LocalizationService(settingsService);
+    }
+
+    private sealed class FixedSettingsService(CopilotIslandSettings settings) : ISettingsService
+    {
+        public event EventHandler<CopilotIslandSettings>? SettingsChanged;
+
+        public CopilotIslandSettings Current { get; private set; } = settings;
+
+        public CopilotIslandSettings Update(Func<CopilotIslandSettings, CopilotIslandSettings> update)
+        {
+            Current = update(Current);
+            SettingsChanged?.Invoke(this, Current);
+            return Current;
         }
     }
 }

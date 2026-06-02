@@ -28,6 +28,7 @@ public sealed class AppCompositionTests
         AssertRegistered<IPromptResponseService>(services);
         AssertRegistered<IOverlayPlacementService>(services);
         AssertRegistered<ISettingsService>(services);
+        AssertRegistered<ILocalizationService>(services);
         AssertRegistered<IIslandSoundService>(services);
         AssertRegistered<ISettingsWindowService>(services);
         AssertRegistered<IWindowsProviderHookInstaller>(services);

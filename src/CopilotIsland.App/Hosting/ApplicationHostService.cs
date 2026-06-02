@@ -4,6 +4,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using System.Windows.Media;
+using System.Windows.Interop;
 
 namespace CopilotIsland.App.Hosting;
 
@@ -19,6 +21,15 @@ public sealed class ApplicationHostService(
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
+        var shouldShowSettingsCapture = string.Equals(
+            configuration[CaptureTargetConfigurationKey],
+            SettingsCaptureTarget,
+            StringComparison.OrdinalIgnoreCase);
+        if (shouldShowSettingsCapture)
+        {
+            RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+        }
+
         var overlay = serviceProvider.GetRequiredService<MainWindow>();
         System.Windows.Application.Current.MainWindow = overlay;
 
@@ -26,10 +37,7 @@ public sealed class ApplicationHostService(
         overlay.Activate();
         soundService.PlayBoot();
 
-        if (string.Equals(
-            configuration[CaptureTargetConfigurationKey],
-            SettingsCaptureTarget,
-            StringComparison.OrdinalIgnoreCase))
+        if (shouldShowSettingsCapture)
         {
             overlay.Dispatcher.BeginInvoke((Action)settingsWindowService.Show);
             logger.LogInformation(

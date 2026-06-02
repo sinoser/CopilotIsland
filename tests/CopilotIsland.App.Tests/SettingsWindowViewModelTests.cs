@@ -1,3 +1,4 @@
+using CopilotIsland.App.Services;
 using CopilotIsland.App.Services.Interfaces;
 using CopilotIsland.App.Settings;
 using CopilotIsland.App.ViewModels;
@@ -29,7 +30,7 @@ public sealed class SettingsWindowViewModelTests
             },
         };
 
-        var viewModel = new SettingsWindowViewModel(new FixedSettingsService(settings));
+        var viewModel = CreateViewModel(new FixedSettingsService(settings));
 
         var row = Assert.Single(viewModel.CustomClis);
         Assert.False(row.Enabled);
@@ -50,7 +51,7 @@ public sealed class SettingsWindowViewModelTests
             },
         };
 
-        var viewModel = new SettingsWindowViewModel(new FixedSettingsService(settings));
+        var viewModel = CreateViewModel(new FixedSettingsService(settings));
 
         Assert.Equal(WindowsProviderHookRegistry.BuiltInProviders.Count, viewModel.ProviderSourceCount);
         Assert.Equal(2, viewModel.EnabledProviderSourceCount);
@@ -68,7 +69,7 @@ public sealed class SettingsWindowViewModelTests
     [Fact]
     public void ProviderEnabledChange_NotifiesEnabledProviderSourceCount()
     {
-        var viewModel = new SettingsWindowViewModel(new FixedSettingsService(new CopilotIslandSettings
+        var viewModel = CreateViewModel(new FixedSettingsService(new CopilotIslandSettings
         {
             Hooks = new HookSettings
             {
@@ -105,7 +106,7 @@ public sealed class SettingsWindowViewModelTests
                 ],
             },
         });
-        var viewModel = new SettingsWindowViewModel(service);
+        var viewModel = CreateViewModel(service);
         viewModel.ProviderSources.Single(source => source.Source == "codex").Enabled = false;
         viewModel.ProviderSources.Single(source => source.Source == "gemini").Enabled = true;
 
@@ -188,7 +189,7 @@ public sealed class SettingsWindowViewModelTests
                 new ShortcutBinding(ShortcutAction.TogglePanel, true, ShortcutModifiers.Control, ShortcutDefaults.KeyI),
             ],
         });
-        var viewModel = new SettingsWindowViewModel(service);
+        var viewModel = CreateViewModel(service);
 
         viewModel.General.AppLanguage = " zh-CN ";
         viewModel.General.DisplayChoice = " primary ";
@@ -271,7 +272,7 @@ public sealed class SettingsWindowViewModelTests
                 ],
             },
         };
-        var viewModel = new SettingsWindowViewModel(new FixedSettingsService(settings));
+        var viewModel = CreateViewModel(new FixedSettingsService(settings));
         var changedProperties = new List<string>();
         viewModel.PropertyChanged += (_, args) => changedProperties.Add(args.PropertyName!);
         viewModel.SelectedRemoteHost = viewModel.Remote.Hosts[0];
@@ -295,7 +296,7 @@ public sealed class SettingsWindowViewModelTests
     public void AddRemoveAndSave_PersistsCustomCliDefinitions()
     {
         var service = new FixedSettingsService(new CopilotIslandSettings());
-        var viewModel = new SettingsWindowViewModel(service);
+        var viewModel = CreateViewModel(service);
 
         viewModel.AddCustomCliCommand.Execute(null);
         var added = Assert.Single(viewModel.CustomClis);
@@ -329,7 +330,7 @@ public sealed class SettingsWindowViewModelTests
                 ],
             },
         };
-        var viewModel = new SettingsWindowViewModel(new FixedSettingsService(settings));
+        var viewModel = CreateViewModel(new FixedSettingsService(settings));
         viewModel.SelectedCustomCli = viewModel.CustomClis[0];
 
         viewModel.RemoveSelectedCustomCliCommand.Execute(null);
@@ -337,6 +338,32 @@ public sealed class SettingsWindowViewModelTests
         var remaining = Assert.Single(viewModel.CustomClis);
         Assert.Equal("Two", remaining.Name);
         Assert.Same(remaining, viewModel.SelectedCustomCli);
+    }
+
+    [Fact]
+    public void Constructor_UsesChineseAsDefaultLanguage()
+    {
+        var viewModel = CreateViewModel(new FixedSettingsService(new CopilotIslandSettings()));
+
+        Assert.Equal("zh-CN", viewModel.General.AppLanguage);
+        Assert.Equal("设置总览", viewModel.Text["SettingsOverview"]);
+        Assert.Equal(["zh-CN", "en-US"], viewModel.LanguageChoices.Select(choice => choice.Value));
+        Assert.Contains(viewModel.LanguageChoices, choice => choice is { Value: "zh-CN", DisplayName: "中文" });
+    }
+
+    [Fact]
+    public void Save_WhenLanguageChanges_RefreshesLocalizedTextInOpenViewModel()
+    {
+        var service = new FixedSettingsService(new CopilotIslandSettings());
+        var viewModel = CreateViewModel(service);
+
+        viewModel.General.AppLanguage = "en";
+        viewModel.SaveCommand.Execute(null);
+
+        Assert.Equal("en-US", service.Current.General.AppLanguage);
+        Assert.Equal("Settings Overview", viewModel.Text["SettingsOverview"]);
+        Assert.Equal("Supported custom formats: 9", viewModel.SupportedCustomFormatsText);
+        Assert.Contains(viewModel.LanguageChoices, choice => choice is { Value: "zh-CN", DisplayName: "Chinese" });
     }
 
     private sealed class FixedSettingsService(CopilotIslandSettings settings) : ISettingsService
@@ -351,5 +378,10 @@ public sealed class SettingsWindowViewModelTests
             SettingsChanged?.Invoke(this, Current);
             return Current;
         }
+    }
+
+    private static SettingsWindowViewModel CreateViewModel(ISettingsService settingsService)
+    {
+        return new SettingsWindowViewModel(settingsService, new LocalizationService(settingsService));
     }
 }

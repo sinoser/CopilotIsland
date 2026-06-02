@@ -7,7 +7,7 @@ using CopilotIsland.Windows.ProviderHooks;
 
 namespace CopilotIsland.App.ViewModels;
 
-public sealed partial class SettingsWindowViewModel : ObservableObject
+public sealed partial class SettingsWindowViewModel : ObservableObject, IDisposable
 {
     private static readonly IReadOnlyList<string> BuiltInSoundNames =
     [
@@ -20,6 +20,8 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
     ];
 
     private readonly ISettingsService settingsService;
+    private readonly ILocalizationService localizationService;
+    private readonly SynchronizationContext? viewContext;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CustomCliCount))]
@@ -33,12 +35,15 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
     [ObservableProperty]
     private RemoteHostEditorRowViewModel? selectedRemoteHost;
 
-    public SettingsWindowViewModel(ISettingsService settingsService)
+    public SettingsWindowViewModel(ISettingsService settingsService, ILocalizationService localizationService)
     {
         this.settingsService = settingsService;
+        this.localizationService = localizationService;
+        viewContext = SynchronizationContext.Current;
         settings = settingsService.Current;
+        Text = new LocalizedTextViewModel(localizationService);
 
-        General = GeneralSettingsEditorViewModel.FromSettings(settings.General);
+        General = GeneralSettingsEditorViewModel.FromSettings(settings.General, localizationService);
         Behavior = BehaviorSettingsEditorViewModel.FromSettings(settings.Behavior);
         Display = DisplaySettingsEditorViewModel.FromSettings(settings.Display);
         Sound = SoundSettingsEditorViewModel.FromSettings(settings.Sound, BuiltInSoundNames);
@@ -72,7 +77,13 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
         ];
         CustomClis = [.. settings.Hooks.CustomClis.Select(CustomCliEditorRowViewModel.FromDefinition)];
         CustomClis.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CustomCliCount));
+        RefreshLanguageChoices();
+        localizationService.LanguageChanged += OnLanguageChanged;
     }
+
+    public LocalizedTextViewModel Text { get; }
+
+    public ObservableCollection<LanguageChoice> LanguageChoices { get; } = [];
 
     public GeneralSettingsEditorViewModel General { get; }
 
@@ -119,6 +130,9 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
 
     public int ShortcutCount => Shortcuts.Count;
 
+    public string SupportedCustomFormatsText =>
+        localizationService.Format(AppText.SupportedCustomFormats, CustomCliFormatOptions.Count);
+
     [RelayCommand]
     private void AddRemoteHost()
     {
@@ -156,7 +170,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
         CustomClis.Add(new CustomCliEditorRowViewModel
         {
             Enabled = true,
-            Name = "Custom CLI",
+            Name = localizationService.Text(AppText.CustomCliDefaultName),
             Source = source,
             ConfigPath = $".{source}\\settings.json",
             Format = "claude",
@@ -198,7 +212,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
 
         Settings = settingsService.Update(current => current with
         {
-            General = General.ToSettings(),
+            General = General.ToSettings(localizationService),
             Behavior = Behavior.ToSettings(),
             Display = Display.ToSettings(),
             Sound = Sound.ToSettings(),
@@ -232,17 +246,53 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
 
     private string NextRemoteHostName()
     {
+        var baseName = localizationService.Text(AppText.RemoteHostDefaultName);
         var existing = Remote.Hosts
             .Select(host => host.Name)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         for (var index = 1; ; index++)
         {
-            var candidate = index == 1 ? "Remote host" : $"Remote host {index}";
+            var candidate = index == 1 ? baseName : $"{baseName} {index}";
             if (!existing.Contains(candidate))
             {
                 return candidate;
             }
         }
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        RunOnViewContext(() =>
+        {
+            Text.Refresh();
+            RefreshLanguageChoices();
+            OnPropertyChanged(nameof(SupportedCustomFormatsText));
+        });
+    }
+
+    private void RefreshLanguageChoices()
+    {
+        LanguageChoices.Clear();
+        foreach (var choice in localizationService.GetLanguageChoices())
+        {
+            LanguageChoices.Add(choice);
+        }
+    }
+
+    private void RunOnViewContext(Action action)
+    {
+        if (viewContext is null || ReferenceEquals(SynchronizationContext.Current, viewContext))
+        {
+            action();
+            return;
+        }
+
+        viewContext.Send(_ => action(), null);
+    }
+
+    public void Dispose()
+    {
+        localizationService.LanguageChanged -= OnLanguageChanged;
     }
 
     private static string TrimOrDefault(string value, string fallback)
@@ -268,7 +318,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
     public sealed partial class GeneralSettingsEditorViewModel : ObservableObject
     {
         [ObservableProperty]
-        private string appLanguage = "system";
+        private string appLanguage = "zh-CN";
 
         [ObservableProperty]
         private string displayChoice = "auto";
@@ -279,22 +329,24 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
         [ObservableProperty]
         private double panelHorizontalOffset;
 
-        public static GeneralSettingsEditorViewModel FromSettings(GeneralSettings settings)
+        public static GeneralSettingsEditorViewModel FromSettings(
+            GeneralSettings settings,
+            ILocalizationService localizationService)
         {
             return new GeneralSettingsEditorViewModel
             {
-                AppLanguage = settings.AppLanguage,
+                AppLanguage = localizationService.NormalizeLanguageCode(settings.AppLanguage),
                 DisplayChoice = settings.DisplayChoice,
                 AllowHorizontalDrag = settings.AllowHorizontalDrag,
                 PanelHorizontalOffset = settings.PanelHorizontalOffset,
             };
         }
 
-        public GeneralSettings ToSettings()
+        public GeneralSettings ToSettings(ILocalizationService localizationService)
         {
             return new GeneralSettings
             {
-                AppLanguage = TrimOrDefault(AppLanguage, "system"),
+                AppLanguage = localizationService.NormalizeLanguageCode(AppLanguage),
                 DisplayChoice = TrimOrDefault(DisplayChoice, "auto"),
                 AllowHorizontalDrag = AllowHorizontalDrag,
                 PanelHorizontalOffset = PanelHorizontalOffset,

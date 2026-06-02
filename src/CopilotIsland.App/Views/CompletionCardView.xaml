@@ -13,7 +13,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Task complete"
+                <TextBlock Text="{Binding TaskCompleteTitle}"
                            FontFamily="{StaticResource IslandMonoFont}"
                            FontSize="12"
                            FontWeight="Bold"
@@ -29,4 +29,3 @@
                         ContentTemplate="{StaticResource SessionRowTemplate}" />
     </StackPanel>
 </UserControl>
-

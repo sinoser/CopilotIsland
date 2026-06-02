@@ -27,7 +27,7 @@ public sealed record CopilotIslandSettings
 
 public sealed record GeneralSettings
 {
-    public string AppLanguage { get; init; } = "system";
+    public string AppLanguage { get; init; } = "zh-CN";
 
     public string DisplayChoice { get; init; } = "auto";
 

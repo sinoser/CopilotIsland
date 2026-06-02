@@ -33,6 +33,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPromptResponseService, PromptResponseService>();
         services.AddSingleton<IOverlayPlacementService, OverlayPlacementService>();
         services.AddSingleton<ISettingsService, SettingsService>();
+        services.AddSingleton<ILocalizationService, LocalizationService>();
         services.AddSingleton<IIslandSoundService, IslandSoundService>();
         services.AddSingleton<ISettingsWindowService, SettingsWindowService>();
         services.AddSingleton<IWindowsProviderHookInstaller, WindowsProviderHookInstaller>();

@@ -1,12 +1,13 @@
 <Window x:Class="CopilotIsland.App.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="CopilotIsland Settings"
+        xmlns:views="clr-namespace:CopilotIsland.App.Views"
+        Title="{Binding Text[SettingsWindowTitle], Mode=OneWay}"
         Width="880"
         Height="720"
         MinWidth="780"
         MinHeight="620"
-        WindowStartupLocation="CenterOwner"
+        WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         Background="#FF08090A"
         Foreground="{StaticResource IslandTextBrush}"
@@ -14,6 +15,7 @@
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
     <Window.Resources>
+        <views:BindingProxy x:Key="SettingsViewModelProxy" Data="{Binding}" />
         <SolidColorBrush x:Key="SettingsSurfaceBrush" Color="#FF0D0E10" />
         <SolidColorBrush x:Key="SettingsSidebarBrush" Color="#FF111215" />
         <SolidColorBrush x:Key="SettingsSectionBrush" Color="#FF15171A" />
@@ -80,6 +82,16 @@
             <Setter Property="Padding" Value="8,6" />
             <Setter Property="Margin" Value="0,0,0,10" />
         </Style>
+        <Style x:Key="SettingsComboBox" TargetType="ComboBox">
+            <Setter Property="FontFamily" Value="{StaticResource IslandMonoFont}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
+            <Setter Property="Background" Value="{StaticResource SettingsInputBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SettingsBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
         <Style x:Key="SettingsCheckBox" TargetType="CheckBox">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
@@ -143,11 +155,11 @@
                                                    FontSize="20"
                                                    FontWeight="SemiBold"
                                                    Foreground="{StaticResource IslandTextBrush}" />
-                                        <TextBlock Text="Settings"
+                                        <TextBlock Text="{Binding Text[SettingsSidebarTitle], Mode=OneWay}"
                                                    Margin="0,3,0,0"
                                                    FontSize="12"
                                                    Foreground="{StaticResource IslandDimTextBrush}" />
-                                        <Button Content="Save"
+                                        <Button Content="{Binding Text[Save], Mode=OneWay}"
                                                 Command="{Binding SaveCommand}"
                                                 HorizontalAlignment="Left"
                                                 Margin="0,14,0,0"
@@ -162,7 +174,7 @@
                                             BorderThickness="1"
                                             CornerRadius="8">
                                         <StackPanel>
-                                            <TextBlock Text="Hook sources"
+                                            <TextBlock Text="{Binding Text[HookSources], Mode=OneWay}"
                                                        FontSize="11"
                                                        Foreground="{StaticResource IslandDimTextBrush}" />
                                             <TextBlock FontFamily="{StaticResource IslandMonoFont}"
@@ -174,7 +186,7 @@
                                                 <Run Text="{Binding ProviderSourceCount, Mode=OneWay}" />
                                             </TextBlock>
                                             <TextBlock Margin="0,8,0,0"
-                                                       Text="Custom CLIs"
+                                                       Text="{Binding Text[CustomClis], Mode=OneWay}"
                                                        FontSize="11"
                                                        Foreground="{StaticResource IslandDimTextBrush}" />
                                             <TextBlock Text="{Binding CustomCliCount, Mode=OneWay}"
@@ -236,24 +248,24 @@
 
     <Grid Background="{StaticResource SettingsSurfaceBrush}">
         <TabControl Style="{StaticResource SettingsSidebarTabControl}">
-        <TabItem Header="Summary">
+        <TabItem Header="{Binding Text[Summary], Mode=OneWay}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
-                    <TextBlock Text="Settings Overview" Style="{StaticResource SettingsPageTitle}" />
-                    <TextBlock Text="A quick read of the current editing state before you save it." Style="{StaticResource SettingsPageSubtitle}" />
+                    <TextBlock Text="{Binding Text[SettingsOverview], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
+                    <TextBlock Text="{Binding Text[SettingsOverviewSubtitle], Mode=OneWay}" Style="{StaticResource SettingsPageSubtitle}" />
 
                     <Border Style="{StaticResource SettingsSectionCard}">
                         <UniformGrid Columns="2" Rows="3">
                             <StackPanel Margin="0,0,18,18">
-                                <TextBlock Text="Language" Style="{StaticResource SettingsLabelText}" />
+                                <TextBlock Text="{Binding Text[Language], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                                 <TextBlock Text="{Binding General.AppLanguage}" Style="{StaticResource SettingsValueText}" FontSize="18" />
                             </StackPanel>
                             <StackPanel Margin="0,0,18,18">
-                                <TextBlock Text="Display" Style="{StaticResource SettingsLabelText}" />
+                                <TextBlock Text="{Binding Text[Display], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                                 <TextBlock Text="{Binding General.DisplayChoice}" Style="{StaticResource SettingsValueText}" FontSize="18" />
                             </StackPanel>
                             <StackPanel Margin="0,0,0,18">
-                                <TextBlock Text="Hook sources" Style="{StaticResource SettingsLabelText}" />
+                                <TextBlock Text="{Binding Text[HookSources], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                                 <TextBlock Style="{StaticResource SettingsValueText}" FontSize="18">
                                     <Run Text="{Binding EnabledProviderSourceCount, Mode=OneWay}" />
                                     <Run Text=" / " />
@@ -261,15 +273,15 @@
                                 </TextBlock>
                             </StackPanel>
                             <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="Sound" Style="{StaticResource SettingsLabelText}" />
+                                <TextBlock Text="{Binding Text[Sound], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                                 <TextBlock Text="{Binding Sound.Enabled}" Style="{StaticResource SettingsValueText}" FontSize="18" />
                             </StackPanel>
                             <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="Remote hosts" Style="{StaticResource SettingsLabelText}" />
+                                <TextBlock Text="{Binding Text[RemoteHosts], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                                 <TextBlock Text="{Binding RemoteHostCount}" Style="{StaticResource SettingsValueText}" FontSize="18" />
                             </StackPanel>
                             <StackPanel>
-                                <TextBlock Text="Buddy" Style="{StaticResource SettingsLabelText}" />
+                                <TextBlock Text="{Binding Text[Buddy], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                                 <TextBlock Text="{Binding Buddy.Enabled}" Style="{StaticResource SettingsValueText}" FontSize="18" />
                             </StackPanel>
                         </UniformGrid>
@@ -291,21 +303,21 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="Smart suppress" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="0" Text="{Binding Text[SmartSuppress], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Behavior.SmartSuppress}" Style="{StaticResource SettingsValueText}" />
-                            <TextBlock Grid.Row="1" Text="Tray enabled" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="1" Text="{Binding Text[TrayEnabled], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Tray.Enabled}" Style="{StaticResource SettingsValueText}" />
-                            <TextBlock Grid.Row="2" Text="Custom CLIs" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="2" Text="{Binding Text[CustomClis], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CustomCliCount}" Style="{StaticResource SettingsValueText}" />
-                            <TextBlock Grid.Row="3" Text="Buddy brightness" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="3" Text="{Binding Text[BuddyBrightness], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Buddy.ScreenBrightnessPercent}" Style="{StaticResource SettingsValueText}" />
-                            <TextBlock Grid.Row="4" Text="Auto completion" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="4" Text="{Binding Text[AutoCompletion], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Behavior.AutoExpandOnCompletion}" Style="{StaticResource SettingsValueText}" />
-                            <TextBlock Grid.Row="5" Text="Shortcuts" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="5" Text="{Binding Text[Shortcuts], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding ShortcutCount}" Style="{StaticResource SettingsValueText}" />
-                            <TextBlock Grid.Row="6" Text="Update repository" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="6" Text="{Binding Text[UpdateRepository], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Updates.Repository}" Style="{StaticResource SettingsValueText}" />
-                            <TextBlock Grid.Row="7" Text="Prerelease updates" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="7" Text="{Binding Text[PrereleaseUpdates], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Updates.IncludePrerelease}" Style="{StaticResource SettingsValueText}" />
                         </Grid>
                     </Border>
@@ -313,11 +325,11 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="General">
+        <TabItem Header="{Binding Text[General], Mode=OneWay}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
-                    <TextBlock Text="General" Style="{StaticResource SettingsPageTitle}" />
-                    <TextBlock Text="Language, display targeting, panel drag behavior, and tray visibility." Style="{StaticResource SettingsPageSubtitle}" />
+                    <TextBlock Text="{Binding Text[General], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
+                    <TextBlock Text="{Binding Text[GeneralSubtitle], Mode=OneWay}" Style="{StaticResource SettingsPageSubtitle}" />
 
                     <Border Style="{StaticResource SettingsSectionCard}">
                         <Grid>
@@ -332,15 +344,21 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="App language" Style="{StaticResource SettingsLabelText}" />
-                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding General.AppLanguage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="1" Text="Display choice" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="0" Text="{Binding Text[AppLanguage], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
+                            <ComboBox Grid.Row="0"
+                                      Grid.Column="1"
+                                      ItemsSource="{Binding LanguageChoices}"
+                                      DisplayMemberPath="DisplayName"
+                                      SelectedValuePath="Value"
+                                      SelectedValue="{Binding General.AppLanguage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      Style="{StaticResource SettingsComboBox}" />
+                            <TextBlock Grid.Row="1" Text="{Binding Text[DisplayChoice], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding General.DisplayChoice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="2" Text="Allow drag" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="2" Text="{Binding Text[AllowDrag], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding General.AllowHorizontalDrag, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="3" Text="Horizontal offset" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="3" Text="{Binding Text[HorizontalOffset], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding General.PanelHorizontalOffset, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="4" Text="Tray enabled" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="4" Text="{Binding Text[TrayEnabled], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="4" Grid.Column="1" IsChecked="{Binding Tray.Enabled, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
                         </Grid>
                     </Border>
@@ -348,11 +366,11 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="Behavior">
+        <TabItem Header="{Binding Text[Behavior], Mode=OneWay}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
-                    <TextBlock Text="Behavior" Style="{StaticResource SettingsPageTitle}" />
-                    <TextBlock Text="Session visibility, completion behavior, webhook routing, and cleanup policy." Style="{StaticResource SettingsPageSubtitle}" />
+                    <TextBlock Text="{Binding Text[Behavior], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
+                    <TextBlock Text="{Binding Text[BehaviorSubtitle], Mode=OneWay}" Style="{StaticResource SettingsPageSubtitle}" />
 
                     <Border Style="{StaticResource SettingsSectionCard}">
                         <Grid>
@@ -368,19 +386,19 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="Hide in fullscreen" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="0" Text="{Binding Text[HideInFullscreen], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="0" Grid.Column="1" IsChecked="{Binding Behavior.HideInFullscreen, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Hide when no session" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Text[HideWhenNoSession], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="0" Grid.Column="3" IsChecked="{Binding Behavior.HideWhenNoSession, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="1" Text="Smart suppress" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="1" Text="{Binding Text[SmartSuppress], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="1" Grid.Column="1" IsChecked="{Binding Behavior.SmartSuppress, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="1" Grid.Column="2" Text="Collapse on mouse leave" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Text[CollapseOnMouseLeave], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="1" Grid.Column="3" IsChecked="{Binding Behavior.CollapseOnMouseLeave, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="2" Text="Collapse after jump" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="2" Text="{Binding Text[CollapseAfterJump], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding Behavior.AutoCollapseAfterSessionJump, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="2" Grid.Column="2" Text="Auto expand completion" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Text[AutoExpandCompletion], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="2" Grid.Column="3" IsChecked="{Binding Behavior.AutoExpandOnCompletion, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="3" Text="Plugin sessions" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="3" Text="{Binding Text[PluginSessions], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding Behavior.PluginSessionMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
                         </Grid>
                     </Border>
@@ -400,19 +418,19 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="Session timeout minutes" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="0" Text="{Binding Text[SessionTimeoutMinutes], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Behavior.SessionTimeoutMinutes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="1" Text="Rotation interval seconds" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="1" Text="{Binding Text[RotationIntervalSeconds], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Behavior.RotationIntervalSeconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="2" Text="Max tool history" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="2" Text="{Binding Text[MaxToolHistory], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Behavior.MaxToolHistory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="3" Text="Auto approve tools" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="3" Text="{Binding Text[AutoApproveTools], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Behavior.AutoApproveTools, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="4" Text="Excluded cwd text" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="4" Text="{Binding Text[ExcludedCwdText], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Behavior.ExcludedHookCwdSubstrings, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="5" Text="Webhook enabled" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="5" Text="{Binding Text[WebhookEnabled], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="5" Grid.Column="1" IsChecked="{Binding Behavior.WebhookEnabled, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="6" Text="Webhook url" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="6" Text="{Binding Text[WebhookUrl], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Behavior.WebhookUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
                         </Grid>
                     </Border>
@@ -423,7 +441,7 @@
                                 <ColumnDefinition Width="170" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Webhook event filter" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Text="{Binding Text[WebhookEventFilter], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Column="1" Text="{Binding Behavior.WebhookEventFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
                         </Grid>
                     </Border>
@@ -431,11 +449,11 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="Display">
+        <TabItem Header="{Binding Text[Display], Mode=OneWay}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
-                    <TextBlock Text="Display" Style="{StaticResource SettingsPageTitle}" />
-                    <TextBlock Text="Panel dimensions, content density, source defaults, and mascot behavior." Style="{StaticResource SettingsPageSubtitle}" />
+                    <TextBlock Text="{Binding Text[Display], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
+                    <TextBlock Text="{Binding Text[DisplaySubtitle], Mode=OneWay}" Style="{StaticResource SettingsPageSubtitle}" />
 
                     <Border Style="{StaticResource SettingsSectionCard}">
                         <Grid>
@@ -453,29 +471,29 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="Max panel height" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="0" Text="{Binding Text[MaxPanelHeight], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Display.MaxPanelHeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Max visible sessions" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Text[MaxVisibleSessions], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding Display.MaxVisibleSessions, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="1" Text="Content font size" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="1" Text="{Binding Text[ContentFontSize], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Display.ContentFontSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="1" Grid.Column="2" Text="AI message lines" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Text[AiMessageLines], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding Display.AiMessageLines, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="2" Text="Show agent details" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="2" Text="{Binding Text[ShowAgentDetails], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding Display.ShowAgentDetails, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="2" Grid.Column="2" Text="Show tool status" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Text[ShowToolStatus], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="2" Grid.Column="3" IsChecked="{Binding Display.ShowToolStatus, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="3" Text="Notch height mode" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="3" Text="{Binding Text[NotchHeightMode], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Display.NotchHeightMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="3" Grid.Column="2" Text="Custom notch height" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding Text[CustomNotchHeight], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="3" Grid.Column="3" Text="{Binding Display.CustomNotchHeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="4" Text="Mascot speed" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="4" Text="{Binding Text[MascotSpeed], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Display.MascotSpeed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="4" Grid.Column="2" Text="Session grouping" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding Text[SessionGrouping], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="4" Grid.Column="3" Text="{Binding Display.SessionGroupingMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="5" Text="Collapsed width scale" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="5" Text="{Binding Text[CollapsedWidthScale], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Display.CollapsedWidthScale, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="5" Grid.Column="2" Text="Default source" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="5" Grid.Column="2" Text="{Binding Text[DefaultSource], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="5" Grid.Column="3" Text="{Binding Display.DefaultSource, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
                         </Grid>
                     </Border>
@@ -483,7 +501,7 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="Sound">
+        <TabItem Header="{Binding Text[Sound], Mode=OneWay}">
             <Grid Margin="26,26,26,20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -491,8 +509,8 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Sound" Style="{StaticResource SettingsPageTitle}" />
-                <TextBlock Grid.Row="1" Text="Notification volume, event toggles, and optional custom sound files." Style="{StaticResource SettingsPageSubtitle}" />
+                <TextBlock Text="{Binding Text[Sound], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
+                <TextBlock Grid.Row="1" Text="{Binding Text[SoundSubtitle], Mode=OneWay}" Style="{StaticResource SettingsPageSubtitle}" />
                 <Border Grid.Row="2" Style="{StaticResource SettingsSectionCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -507,31 +525,31 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Text="Enabled" Style="{StaticResource SettingsLabelText}" />
+                        <TextBlock Grid.Row="0" Text="{Binding Text[Enabled], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                         <CheckBox Grid.Row="0" Grid.Column="1" IsChecked="{Binding Sound.Enabled, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Volume" Style="{StaticResource SettingsLabelText}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Text[Volume], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                         <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding Sound.Volume, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                        <TextBlock Grid.Row="1" Text="Session start" Style="{StaticResource SettingsLabelText}" />
+                        <TextBlock Grid.Row="1" Text="{Binding Text[SessionStart], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                         <CheckBox Grid.Row="1" Grid.Column="1" IsChecked="{Binding Sound.SessionStart, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Task complete" Style="{StaticResource SettingsLabelText}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Text[TaskComplete], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                         <CheckBox Grid.Row="1" Grid.Column="3" IsChecked="{Binding Sound.TaskComplete, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                        <TextBlock Grid.Row="2" Text="Task error" Style="{StaticResource SettingsLabelText}" />
+                        <TextBlock Grid.Row="2" Text="{Binding Text[TaskError], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                         <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding Sound.TaskError, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                        <TextBlock Grid.Row="2" Grid.Column="2" Text="Approval needed" Style="{StaticResource SettingsLabelText}" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Text[ApprovalNeeded], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                         <CheckBox Grid.Row="2" Grid.Column="3" IsChecked="{Binding Sound.ApprovalNeeded, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                        <TextBlock Grid.Row="3" Text="Prompt submit" Style="{StaticResource SettingsLabelText}" />
+                        <TextBlock Grid.Row="3" Text="{Binding Text[PromptSubmit], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                         <CheckBox Grid.Row="3" Grid.Column="1" IsChecked="{Binding Sound.PromptSubmit, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                        <TextBlock Grid.Row="3" Grid.Column="2" Text="Boot" Style="{StaticResource SettingsLabelText}" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding Text[Boot], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                         <CheckBox Grid.Row="3" Grid.Column="3" IsChecked="{Binding Sound.Boot, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
                     </Grid>
                 </Border>
                 <Border Grid.Row="3" Style="{StaticResource SettingsSectionCard}" Margin="0">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Custom sound paths" Style="{StaticResource SettingsSectionTitle}" />
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding Text[CustomSoundPaths], Mode=OneWay}" Style="{StaticResource SettingsSectionTitle}" />
                         <DataGrid ItemsSource="{Binding Sound.CustomPaths}" Style="{StaticResource SettingsDataGrid}">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Sound" Width="160" IsReadOnly="True" Binding="{Binding SoundName, Mode=OneWay}" />
-                                <DataGridTextColumn Header="Path" Width="*" Binding="{Binding CustomPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <DataGridTextColumn Header="{Binding Data.Text[Sound], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="160" IsReadOnly="True" Binding="{Binding SoundName, Mode=OneWay}" />
+                                <DataGridTextColumn Header="{Binding Data.Text[Path], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="*" Binding="{Binding CustomPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
@@ -539,29 +557,29 @@
             </Grid>
         </TabItem>
 
-        <TabItem Header="Keys">
+        <TabItem Header="{Binding Text[Keys], Mode=OneWay}">
             <Grid Margin="26,26,26,20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Keyboard Shortcuts" Style="{StaticResource SettingsPageTitle}" />
-                <TextBlock Grid.Row="1" Text="Enable shortcuts and edit their modifier text and virtual key codes." Style="{StaticResource SettingsPageSubtitle}" />
+                <TextBlock Text="{Binding Text[KeyboardShortcuts], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
+                <TextBlock Grid.Row="1" Text="{Binding Text[KeyboardShortcutsSubtitle], Mode=OneWay}" Style="{StaticResource SettingsPageSubtitle}" />
                 <Border Grid.Row="2" Style="{StaticResource SettingsSectionCard}" Margin="0">
                     <DataGrid ItemsSource="{Binding Shortcuts}" Style="{StaticResource SettingsDataGrid}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Action" Width="200" IsReadOnly="True" Binding="{Binding Action, Mode=OneWay}" />
-                            <DataGridCheckBoxColumn Header="On" Width="56" Binding="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <DataGridTextColumn Header="Modifiers" Width="*" Binding="{Binding ModifiersText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <DataGridTextColumn Header="VK" Width="90" Binding="{Binding VirtualKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="{Binding Data.Text[Action], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="200" IsReadOnly="True" Binding="{Binding Action, Mode=OneWay}" />
+                            <DataGridCheckBoxColumn Header="{Binding Data.Text[On], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="56" Binding="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="{Binding Data.Text[Modifiers], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="*" Binding="{Binding ModifiersText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="{Binding Data.Text[Vk], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="90" Binding="{Binding VirtualKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>
             </Grid>
         </TabItem>
 
-        <TabItem Header="Remote">
+        <TabItem Header="{Binding Text[Remote], Mode=OneWay}">
             <Grid Margin="26,26,26,20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -570,49 +588,49 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Remote" Style="{StaticResource SettingsPageTitle}" />
-                <TextBlock Grid.Row="1" Text="Optional SSH host configuration for remote monitoring flows." Style="{StaticResource SettingsPageSubtitle}" />
+                <TextBlock Text="{Binding Text[Remote], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
+                <TextBlock Grid.Row="1" Text="{Binding Text[RemoteSubtitle], Mode=OneWay}" Style="{StaticResource SettingsPageSubtitle}" />
                 <Border Grid.Row="2" Style="{StaticResource SettingsSectionCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="155" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Auto connect" Style="{StaticResource SettingsLabelText}" />
+                        <TextBlock Text="{Binding Text[AutoConnect], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                         <CheckBox Grid.Column="1" IsChecked="{Binding Remote.AutoConnectEnabled, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
                     </Grid>
                 </Border>
                 <Border Grid.Row="3" Style="{StaticResource SettingsSectionCard}" Margin="0">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Remote hosts" Style="{StaticResource SettingsSectionTitle}" />
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding Text[RemoteHosts], Mode=OneWay}" Style="{StaticResource SettingsSectionTitle}" />
                         <DataGrid ItemsSource="{Binding Remote.Hosts}"
                                   SelectedItem="{Binding SelectedRemoteHost, Mode=TwoWay}"
                                   SelectionMode="Single"
                                   Style="{StaticResource SettingsDataGrid}">
                             <DataGrid.Columns>
-                                <DataGridCheckBoxColumn Header="Auto" Width="54" Binding="{Binding AutoConnect, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                <DataGridTextColumn Header="Name" Width="120" Binding="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                <DataGridTextColumn Header="Host" Width="*" Binding="{Binding Host, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                <DataGridTextColumn Header="User" Width="100" Binding="{Binding User, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                <DataGridTextColumn Header="Port" Width="70" Binding="{Binding Port, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                <DataGridTextColumn Header="Identity" Width="150" Binding="{Binding IdentityFile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <DataGridCheckBoxColumn Header="{Binding Data.Text[Auto], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="54" Binding="{Binding AutoConnect, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <DataGridTextColumn Header="{Binding Data.Text[Name], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="120" Binding="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <DataGridTextColumn Header="{Binding Data.Text[Host], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="*" Binding="{Binding Host, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <DataGridTextColumn Header="{Binding Data.Text[User], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="100" Binding="{Binding User, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <DataGridTextColumn Header="{Binding Data.Text[Port], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="70" Binding="{Binding Port, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <DataGridTextColumn Header="{Binding Data.Text[Identity], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="150" Binding="{Binding IdentityFile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <DataGridTextColumn Header="SSH_AUTH_SOCK" Width="150" Binding="{Binding SshAuthSock, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
                 </Border>
                 <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                    <Button Content="Add" Command="{Binding AddRemoteHostCommand}" Style="{StaticResource SettingsActionButton}" />
-                    <Button Content="Remove" Command="{Binding RemoveSelectedRemoteHostCommand}" Style="{StaticResource SettingsActionButton}" />
+                    <Button Content="{Binding Text[Add], Mode=OneWay}" Command="{Binding AddRemoteHostCommand}" Style="{StaticResource SettingsActionButton}" />
+                    <Button Content="{Binding Text[Remove], Mode=OneWay}" Command="{Binding RemoveSelectedRemoteHostCommand}" Style="{StaticResource SettingsActionButton}" />
                 </StackPanel>
             </Grid>
         </TabItem>
 
-        <TabItem Header="Buddy">
+        <TabItem Header="{Binding Text[Buddy], Mode=OneWay}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
-                    <TextBlock Text="Buddy" Style="{StaticResource SettingsPageTitle}" />
-                    <TextBlock Text="Optional companion device configuration. Leave disabled when no device is paired." Style="{StaticResource SettingsPageSubtitle}" />
+                    <TextBlock Text="{Binding Text[Buddy], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
+                    <TextBlock Text="{Binding Text[BuddySubtitle], Mode=OneWay}" Style="{StaticResource SettingsPageSubtitle}" />
 
                     <Border Style="{StaticResource SettingsSectionCard}">
                         <Grid>
@@ -628,17 +646,17 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="Enabled" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="0" Text="{Binding Text[Enabled], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="0" Grid.Column="1" IsChecked="{Binding Buddy.Enabled, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="1" Text="Sync interval seconds" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="1" Text="{Binding Text[SyncIntervalSeconds], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Buddy.SyncIntervalSeconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="2" Text="Brightness percent" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="2" Text="{Binding Text[BrightnessPercent], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Buddy.ScreenBrightnessPercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="3" Text="Orientation" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="3" Text="{Binding Text[Orientation], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Buddy.ScreenOrientation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="4" Text="Selected id" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="4" Text="{Binding Text[SelectedId], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Buddy.SelectedBuddyIdentifier, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="5" Text="Selected name" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="5" Text="{Binding Text[SelectedName], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Buddy.SelectedBuddyName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
                         </Grid>
                     </Border>
@@ -646,11 +664,11 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="Updates">
+        <TabItem Header="{Binding Text[Updates], Mode=OneWay}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
-                    <TextBlock Text="Updates" Style="{StaticResource SettingsPageTitle}" />
-                    <TextBlock Text="Release feed configuration used by update checks." Style="{StaticResource SettingsPageSubtitle}" />
+                    <TextBlock Text="{Binding Text[Updates], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
+                    <TextBlock Text="{Binding Text[UpdatesSubtitle], Mode=OneWay}" Style="{StaticResource SettingsPageSubtitle}" />
 
                     <Border Style="{StaticResource SettingsSectionCard}">
                         <Grid>
@@ -664,13 +682,13 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="GitHub repository" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="0" Text="{Binding Text[GitHubRepository], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Updates.Repository, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="1" Text="Feed URL" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="1" Text="{Binding Text[FeedUrl], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Updates.FeedUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
-                            <TextBlock Grid.Row="2" Text="Include prerelease" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="2" Text="{Binding Text[IncludePrerelease], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding Updates.IncludePrerelease, Mode=TwoWay}" Style="{StaticResource SettingsCheckBox}" />
-                            <TextBlock Grid.Row="3" Text="Timeout seconds" Style="{StaticResource SettingsLabelText}" />
+                            <TextBlock Grid.Row="3" Text="{Binding Text[TimeoutSeconds], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Updates.CheckTimeoutSeconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
                         </Grid>
                     </Border>
@@ -678,7 +696,7 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="Hooks">
+        <TabItem Header="{Binding Text[Hooks], Mode=OneWay}">
             <Grid Margin="26,26,26,20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -688,49 +706,50 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Hooks" Style="{StaticResource SettingsPageTitle}" />
-                <TextBlock Grid.Row="1" Text="Choose built-in providers and define custom CLIs. Reinstall hooks from the tray after saving." Style="{StaticResource SettingsPageSubtitle}" />
+                <TextBlock Text="{Binding Text[Hooks], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
+                <TextBlock Grid.Row="1" Text="{Binding Text[HooksSubtitle], Mode=OneWay}" Style="{StaticResource SettingsPageSubtitle}" />
                 <Border Grid.Row="2" Style="{StaticResource SettingsSectionCard}" Margin="0,0,0,16">
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Top" Style="{StaticResource SettingsSectionTitle}">
-                            <Run Text="Built-in providers  " />
+                            <Run Text="{Binding Text[BuiltInProviders], Mode=OneWay}" />
+                            <Run Text="  " />
                             <Run Text="{Binding EnabledProviderSourceCount, Mode=OneWay}" />
                             <Run Text=" / " />
                             <Run Text="{Binding ProviderSourceCount, Mode=OneWay}" />
                         </TextBlock>
                         <DataGrid ItemsSource="{Binding ProviderSources}" SelectionMode="Single" Style="{StaticResource SettingsDataGrid}">
                             <DataGrid.Columns>
-                                <DataGridCheckBoxColumn Header="On" Width="56" Binding="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                <DataGridTextColumn Header="Name" Width="*" IsReadOnly="True" Binding="{Binding Name, Mode=OneWay}" />
-                                <DataGridTextColumn Header="Source" Width="160" IsReadOnly="True" Binding="{Binding Source, Mode=OneWay}" />
+                                <DataGridCheckBoxColumn Header="{Binding Data.Text[On], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="56" Binding="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <DataGridTextColumn Header="{Binding Data.Text[Name], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="*" IsReadOnly="True" Binding="{Binding Name, Mode=OneWay}" />
+                                <DataGridTextColumn Header="{Binding Data.Text[Source], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="160" IsReadOnly="True" Binding="{Binding Source, Mode=OneWay}" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
                 </Border>
-                <TextBlock Grid.Row="3" Text="Custom CLIs" Style="{StaticResource SettingsSectionTitle}" Margin="0,0,0,10" />
+                <TextBlock Grid.Row="3" Text="{Binding Text[CustomClis], Mode=OneWay}" Style="{StaticResource SettingsSectionTitle}" Margin="0,0,0,10" />
                 <Border Grid.Row="4" Style="{StaticResource SettingsSectionCard}" Margin="0">
                     <DataGrid ItemsSource="{Binding CustomClis}"
                               SelectedItem="{Binding SelectedCustomCli, Mode=TwoWay}"
                               SelectionMode="Single"
                               Style="{StaticResource SettingsDataGrid}">
                         <DataGrid.Columns>
-                            <DataGridCheckBoxColumn Header="On" Width="56" Binding="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <DataGridTextColumn Header="Name" Width="130" Binding="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <DataGridTextColumn Header="Source" Width="100" Binding="{Binding Source, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <DataGridTextColumn Header="Config path" Width="*" Binding="{Binding ConfigPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <DataGridTextColumn Header="Format" Width="150" Binding="{Binding Format, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <DataGridTextColumn Header="Key" Width="90" Binding="{Binding ConfigKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridCheckBoxColumn Header="{Binding Data.Text[On], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="56" Binding="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="{Binding Data.Text[Name], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="130" Binding="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="{Binding Data.Text[Source], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="100" Binding="{Binding Source, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="{Binding Data.Text[ConfigPath], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="*" Binding="{Binding ConfigPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="{Binding Data.Text[Format], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="150" Binding="{Binding Format, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="{Binding Data.Text[Key], Source={StaticResource SettingsViewModelProxy}, Mode=OneWay}" Width="90" Binding="{Binding ConfigKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>
                 <Grid Grid.Row="5" Margin="0,12,0,0">
-                    <TextBlock Text="{Binding CustomCliFormatOptions.Count, StringFormat=Supported custom formats: {0}}"
+                    <TextBlock Text="{Binding SupportedCustomFormatsText}"
                                FontSize="11"
                                Foreground="{StaticResource IslandDimTextBrush}"
                                VerticalAlignment="Center" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="Add" Command="{Binding AddCustomCliCommand}" Style="{StaticResource SettingsActionButton}" />
-                        <Button Content="Remove" Command="{Binding RemoveSelectedCustomCliCommand}" Style="{StaticResource SettingsActionButton}" />
+                        <Button Content="{Binding Text[Add], Mode=OneWay}" Command="{Binding AddCustomCliCommand}" Style="{StaticResource SettingsActionButton}" />
+                        <Button Content="{Binding Text[Remove], Mode=OneWay}" Command="{Binding RemoveSelectedCustomCliCommand}" Style="{StaticResource SettingsActionButton}" />
                     </StackPanel>
                 </Grid>
             </Grid>
@@ -738,3 +757,4 @@
         </TabControl>
     </Grid>
 </Window>
+

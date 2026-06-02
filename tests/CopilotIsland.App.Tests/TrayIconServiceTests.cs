@@ -14,8 +14,10 @@ public sealed class TrayIconServiceTests
     {
         var trayIcon = new RecordingTrayIcon();
         var commands = new RecordingCommandService();
+        var settingsService = new FixedSettingsService(new CopilotIslandSettings { Tray = new TraySettings { Enabled = true } });
         var service = new TrayIconService(
-            new FixedSettingsService(new CopilotIslandSettings { Tray = new TraySettings { Enabled = true } }),
+            settingsService,
+            new LocalizationService(settingsService),
             commands,
             trayIcon,
             NullLogger<TrayIconService>.Instance);
@@ -26,12 +28,12 @@ public sealed class TrayIconServiceTests
         Assert.Equal("CopilotIsland", trayIcon.Text);
         Assert.Collection(
             trayIcon.MenuItems,
-            item => AssertMenuItem(item, "Settings...", isSeparator: false),
-            item => AssertMenuItem(item, "Reinstall Hooks", isSeparator: false),
-            item => AssertMenuItem(item, "Export Diagnostics", isSeparator: false),
-            item => AssertMenuItem(item, "Check Updates", isSeparator: false),
+            item => AssertMenuItem(item, "设置...", isSeparator: false),
+            item => AssertMenuItem(item, "重新安装 Hooks", isSeparator: false),
+            item => AssertMenuItem(item, "导出诊断", isSeparator: false),
+            item => AssertMenuItem(item, "检查更新", isSeparator: false),
             item => AssertMenuItem(item, "", isSeparator: true),
-            item => AssertMenuItem(item, "Quit", isSeparator: false));
+            item => AssertMenuItem(item, "退出", isSeparator: false));
 
         trayIcon.MenuItems[0].Execute!.Invoke();
         trayIcon.MenuItems[1].Execute!.Invoke();
@@ -49,8 +51,10 @@ public sealed class TrayIconServiceTests
     public async Task StartAsync_WhenTrayDisabled_DoesNotShowTrayIcon()
     {
         var trayIcon = new RecordingTrayIcon();
+        var settingsService = new FixedSettingsService(new CopilotIslandSettings { Tray = new TraySettings { Enabled = false } });
         var service = new TrayIconService(
-            new FixedSettingsService(new CopilotIslandSettings { Tray = new TraySettings { Enabled = false } }),
+            settingsService,
+            new LocalizationService(settingsService),
             new RecordingCommandService(),
             trayIcon,
             NullLogger<TrayIconService>.Instance);
@@ -65,8 +69,10 @@ public sealed class TrayIconServiceTests
     public async Task StopAsync_HidesTrayIcon()
     {
         var trayIcon = new RecordingTrayIcon();
+        var settingsService = new FixedSettingsService(new CopilotIslandSettings { Tray = new TraySettings { Enabled = true } });
         var service = new TrayIconService(
-            new FixedSettingsService(new CopilotIslandSettings { Tray = new TraySettings { Enabled = true } }),
+            settingsService,
+            new LocalizationService(settingsService),
             new RecordingCommandService(),
             trayIcon,
             NullLogger<TrayIconService>.Instance);
@@ -76,6 +82,34 @@ public sealed class TrayIconServiceTests
 
         Assert.False(trayIcon.IsVisible);
         Assert.True(trayIcon.HideCalled);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenLanguageEnglish_ShowsEnglishMenu()
+    {
+        var trayIcon = new RecordingTrayIcon();
+        var settingsService = new FixedSettingsService(new CopilotIslandSettings
+        {
+            General = new GeneralSettings { AppLanguage = "en-US" },
+            Tray = new TraySettings { Enabled = true },
+        });
+        var service = new TrayIconService(
+            settingsService,
+            new LocalizationService(settingsService),
+            new RecordingCommandService(),
+            trayIcon,
+            NullLogger<TrayIconService>.Instance);
+
+        await service.StartAsync(CancellationToken.None);
+
+        Assert.Collection(
+            trayIcon.MenuItems,
+            item => AssertMenuItem(item, "Settings...", isSeparator: false),
+            item => AssertMenuItem(item, "Reinstall Hooks", isSeparator: false),
+            item => AssertMenuItem(item, "Export Diagnostics", isSeparator: false),
+            item => AssertMenuItem(item, "Check Updates", isSeparator: false),
+            item => AssertMenuItem(item, "", isSeparator: true),
+            item => AssertMenuItem(item, "Quit", isSeparator: false));
     }
 
     private static void AssertMenuItem(WindowsTrayMenuItem item, string text, bool isSeparator)

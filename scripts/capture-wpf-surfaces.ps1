@@ -224,6 +224,35 @@ function Test-ImageNonBlank {
     }
 }
 
+function Test-ImageHasDarkPixels {
+    param([Parameter(Mandatory = $true)][string]$Path)
+
+    $bitmap = [System.Drawing.Bitmap]::FromFile($Path)
+    try {
+        $sampleStepX = [Math]::Max(1, [int]($bitmap.Width / 48))
+        $sampleStepY = [Math]::Max(1, [int]($bitmap.Height / 48))
+        $left = [int]($bitmap.Width * 0.08)
+        $top = [int]($bitmap.Height * 0.08)
+        $right = [int]($bitmap.Width * 0.95)
+        $bottom = [int]($bitmap.Height * 0.95)
+        $darkPixels = 0
+
+        for ($y = $top; $y -lt $bottom; $y += $sampleStepY) {
+            for ($x = $left; $x -lt $right; $x += $sampleStepX) {
+                $pixel = $bitmap.GetPixel($x, $y)
+                if ($pixel.A -gt 0 -and ($pixel.R + $pixel.G + $pixel.B) -lt 96) {
+                    $darkPixels++
+                }
+            }
+        }
+
+        return $darkPixels -gt 16
+    }
+    finally {
+        $bitmap.Dispose()
+    }
+}
+
 function New-ContactSheet {
     param(
         [Parameter(Mandatory = $true)][object[]]$Captures,
@@ -334,6 +363,10 @@ try {
 
             if (-not (Test-ImageNonBlank -Path $capturePath)) {
                 throw "Surface '$surface' capture appears blank: $capturePath"
+            }
+
+            if ($surface -eq 'settings' -and -not (Test-ImageHasDarkPixels -Path $capturePath)) {
+                throw "Surface 'settings' capture is missing the dark settings content: $capturePath"
             }
 
             $captures.Add([pscustomobject]@{

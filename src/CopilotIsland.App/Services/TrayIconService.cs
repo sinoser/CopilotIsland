@@ -7,6 +7,7 @@ namespace CopilotIsland.App.Services;
 
 public sealed class TrayIconService(
     ISettingsService settingsService,
+    ILocalizationService localizationService,
     IApplicationCommandService commandService,
     IWindowsTrayIcon trayIcon,
     ILogger<TrayIconService> logger) : ITrayService, IHostedService, IDisposable
@@ -78,12 +79,12 @@ public sealed class TrayIconService(
     {
         return
         [
-            new WindowsTrayMenuItem("Settings...", commandService.ShowSettings),
-            new WindowsTrayMenuItem("Reinstall Hooks", commandService.ReinstallHooks),
-            new WindowsTrayMenuItem("Export Diagnostics", commandService.ExportDiagnostics),
-            new WindowsTrayMenuItem("Check Updates", commandService.CheckForUpdates),
+            new WindowsTrayMenuItem(localizationService.Text(AppText.TraySettings), commandService.ShowSettings),
+            new WindowsTrayMenuItem(localizationService.Text(AppText.TrayReinstallHooks), commandService.ReinstallHooks),
+            new WindowsTrayMenuItem(localizationService.Text(AppText.TrayExportDiagnostics), commandService.ExportDiagnostics),
+            new WindowsTrayMenuItem(localizationService.Text(AppText.TrayCheckUpdates), commandService.CheckForUpdates),
             WindowsTrayMenuItem.Separator(),
-            new WindowsTrayMenuItem("Quit", commandService.Quit),
+            new WindowsTrayMenuItem(localizationService.Text(AppText.TrayQuit), commandService.Quit),
         ];
     }
 }
