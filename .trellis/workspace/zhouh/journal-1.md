@@ -71,3 +71,36 @@ Removed the explicit /src/ solution folder from CopilotIsland.slnx so product pr
 ### Next Steps
 
 - None - task complete
+
+
+## Session 3: Settings page redesign
+
+**Date**: 2026-06-02
+**Task**: Settings page redesign
+**Branch**: `main`
+
+### Summary
+
+Redesigned the WPF settings window around sidebar navigation, fixed WPF visual automation hover interference, and updated visual baselines after validation.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `1f727f1` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
