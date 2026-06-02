@@ -160,6 +160,15 @@ or black window region:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-wpf-fullscreen.ps1 -Surface approval
 ```
 
+The overlay expands on pointer hover for compact surfaces. Visual automation
+must move the cursor away from the top overlay region before starting each
+surface process; otherwise `idle` or `collapsed` can become a hover-expanded
+`session-list` during the 1.5-1.8s capture wait and falsely fail the
+`190x37` / `236x37` bounds checks. The repo-controlled smoke and capture
+scripts do this with Win32 `SetCursorPos` plus `GetSystemMetrics`; do not
+replace that with WPF `SystemParameters`, because PowerShell script hosts do
+not always load WPF assemblies.
+
 Review the generated contact sheet:
 
 ```text

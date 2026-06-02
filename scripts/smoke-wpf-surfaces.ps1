@@ -70,6 +70,12 @@ public static class CopilotIslandWindowProbe
     [DllImport("user32.dll")]
     public static extern bool GetWindowRect(IntPtr hWnd, out Rect lpRect);
 
+    [DllImport("user32.dll")]
+    public static extern bool SetCursorPos(int x, int y);
+
+    [DllImport("user32.dll")]
+    public static extern int GetSystemMetrics(int nIndex);
+
     public static IntPtr FindVisibleWindow(int processId)
     {
         IntPtr result = IntPtr.Zero;
@@ -93,6 +99,15 @@ public static class CopilotIslandWindowProbe
     }
 }
 '@
+
+function Move-CursorAwayFromOverlay {
+    $screenHeight = [CopilotIslandWindowProbe]::GetSystemMetrics(1)
+    if ($screenHeight -le 0) {
+        $screenHeight = 1024
+    }
+
+    [CopilotIslandWindowProbe]::SetCursorPos(8, [Math]::Max(8, $screenHeight - 8)) | Out-Null
+}
 
 function Get-ExpectedBoundsRule {
     param([Parameter(Mandatory = $true)][string]$Surface)
@@ -125,6 +140,7 @@ try {
     foreach ($surface in $surfaces) {
         $process = $null
         try {
+            Move-CursorAwayFromOverlay
             $env:COPILOTISLAND_SURFACE = $surface
             $process = Start-Process -FilePath $appPath -PassThru
             Start-Sleep -Milliseconds 1500

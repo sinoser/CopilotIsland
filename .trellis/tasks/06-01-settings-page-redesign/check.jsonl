@@ -1,0 +1,4 @@
+{"file":".trellis/spec/frontend/index.md","reason":"Frontend spec index for checking WPF settings UI work"}
+{"file":".trellis/spec/frontend/component-guidelines.md","reason":"WPF view/resource/code-behind boundaries and visual evidence expectations"}
+{"file":".trellis/spec/frontend/state-management.md","reason":"Settings window MVVM and save boundary contracts"}
+{"file":".trellis/spec/frontend/quality-guidelines.md","reason":"WPF UI quality and test requirements"}

@@ -79,6 +79,12 @@ public static class CopilotIslandFullscreenCaptureNative
     public static extern bool GetWindowRect(IntPtr hWnd, out Rect lpRect);
 
     [DllImport("user32.dll")]
+    public static extern bool SetCursorPos(int x, int y);
+
+    [DllImport("user32.dll")]
+    public static extern int GetSystemMetrics(int nIndex);
+
+    [DllImport("user32.dll")]
     public static extern IntPtr GetDC(IntPtr hWnd);
 
     [DllImport("user32.dll")]
@@ -127,6 +133,15 @@ public static class CopilotIslandFullscreenCaptureNative
     }
 }
 '@
+
+function Move-CursorAwayFromOverlay {
+    $screenHeight = [CopilotIslandFullscreenCaptureNative]::GetSystemMetrics(1)
+    if ($screenHeight -le 0) {
+        $screenHeight = 1024
+    }
+
+    [CopilotIslandFullscreenCaptureNative]::SetCursorPos(8, [Math]::Max(8, $screenHeight - 8)) | Out-Null
+}
 
 function Get-ExpectedBoundsRule {
     param([Parameter(Mandatory = $true)][string]$Surface)
@@ -254,6 +269,7 @@ try {
     $smokeSettingsPath = New-IsolatedSettingsFile
     $env:SettingsStore__FilePath = $smokeSettingsPath
 
+    Move-CursorAwayFromOverlay
     $env:COPILOTISLAND_SURFACE = $Surface
     $process = Start-Process -FilePath $appPath -PassThru
     Start-Sleep -Milliseconds 1800

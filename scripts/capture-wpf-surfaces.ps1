@@ -80,6 +80,12 @@ public static class CopilotIslandCaptureNative
     [DllImport("user32.dll")]
     public static extern bool PrintWindow(IntPtr hwnd, IntPtr hdcBlt, uint nFlags);
 
+    [DllImport("user32.dll")]
+    public static extern bool SetCursorPos(int x, int y);
+
+    [DllImport("user32.dll")]
+    public static extern int GetSystemMetrics(int nIndex);
+
     public static IntPtr FindVisibleWindow(int processId, bool largest)
     {
         IntPtr result = IntPtr.Zero;
@@ -120,6 +126,15 @@ public static class CopilotIslandCaptureNative
     }
 }
 '@
+
+function Move-CursorAwayFromOverlay {
+    $screenHeight = [CopilotIslandCaptureNative]::GetSystemMetrics(1)
+    if ($screenHeight -le 0) {
+        $screenHeight = 1024
+    }
+
+    [CopilotIslandCaptureNative]::SetCursorPos(8, [Math]::Max(8, $screenHeight - 8)) | Out-Null
+}
 
 function Capture-WindowPng {
     param(
@@ -287,6 +302,7 @@ try {
     foreach ($surface in $surfaces) {
         $process = $null
         try {
+            Move-CursorAwayFromOverlay
             if ($surface -eq 'settings') {
                 $env:COPILOTISLAND_SURFACE = 'idle'
                 $env:COPILOTISLAND_CAPTURE_TARGET = 'settings'
