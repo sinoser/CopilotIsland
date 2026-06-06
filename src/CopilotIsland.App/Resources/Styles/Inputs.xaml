@@ -22,7 +22,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource CornerRadiusSm}">
+                            CornerRadius="10">
                         <ScrollViewer x:Name="PART_ContentHost"
                                       Margin="{TemplateBinding Padding}"
                                       VerticalAlignment="Center" />
@@ -90,7 +90,7 @@
                                             Background="{DynamicResource InputBgBrush}"
                                             BorderBrush="{DynamicResource InputBorderBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="{StaticResource CornerRadiusSm}">
+                                            CornerRadius="10">
                                         <TextBlock HorizontalAlignment="Right"
                                                    VerticalAlignment="Center"
                                                    Margin="0,0,10,0"

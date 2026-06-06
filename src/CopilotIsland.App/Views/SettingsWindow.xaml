@@ -120,10 +120,15 @@
                             <ComboBox Grid.Row="0"
                                       Grid.Column="1"
                                       ItemsSource="{Binding LanguageChoices}"
-                                      DisplayMemberPath="DisplayName"
                                       SelectedValuePath="Value"
                                       SelectedValue="{Binding General.AppLanguage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                      Style="{StaticResource SettingsComboBox}" />
+                                      Style="{StaticResource SettingsComboBox}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding DisplayName}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                             <TextBlock Grid.Row="1" Text="{Binding Text[DisplayChoice], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
                             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding General.DisplayChoice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SettingsTextBox}" />
                             <TextBlock Grid.Row="2" Text="{Binding Text[AllowDrag], Mode=OneWay}" Style="{StaticResource SettingsLabelText}" />
