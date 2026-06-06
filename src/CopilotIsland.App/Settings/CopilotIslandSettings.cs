@@ -31,6 +31,8 @@ public sealed record GeneralSettings
 
     public string DisplayChoice { get; init; } = "auto";
 
+    public string Theme { get; init; } = "light";
+
     public bool AllowHorizontalDrag { get; init; }
 
     public double PanelHorizontalOffset { get; init; }

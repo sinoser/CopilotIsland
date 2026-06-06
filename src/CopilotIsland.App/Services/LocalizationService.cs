@@ -143,6 +143,8 @@ public sealed class LocalizationService : ILocalizationService, IDisposable
         [AppText.ApprovalDeny] = "拒绝",
         [AppText.CustomCliDefaultName] = "自定义 CLI",
         [AppText.RemoteHostDefaultName] = "远程主机",
+        [AppText.ThemeLight] = "浅色",
+        [AppText.ThemeDark] = "深色",
     };
 
     private static readonly IReadOnlyDictionary<AppText, string> EnglishTexts = new Dictionary<AppText, string>
@@ -280,6 +282,8 @@ public sealed class LocalizationService : ILocalizationService, IDisposable
         [AppText.ApprovalDeny] = "Deny",
         [AppText.CustomCliDefaultName] = "Custom CLI",
         [AppText.RemoteHostDefaultName] = "Remote host",
+        [AppText.ThemeLight] = "Light",
+        [AppText.ThemeDark] = "Dark",
     };
 
     private readonly ISettingsService settingsService;

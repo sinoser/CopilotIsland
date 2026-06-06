@@ -14,6 +14,7 @@ public sealed class ApplicationHostService(
     ISettingsService settingsService,
     IIslandSoundService soundService,
     ISettingsWindowService settingsWindowService,
+    IThemeService themeService,
     IConfiguration configuration,
     ILogger<ApplicationHostService> logger) : IHostedService
 {
@@ -31,6 +32,8 @@ public sealed class ApplicationHostService(
         {
             RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         }
+
+        themeService.ApplyInitial();
 
         var initialState = stateService.GetCurrentState();
         var shouldShowOverlay = ShouldShowOverlayOnStartup(initialState, shouldShowSettingsCapture);

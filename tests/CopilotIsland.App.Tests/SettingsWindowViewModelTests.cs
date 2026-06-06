@@ -382,6 +382,23 @@ public sealed class SettingsWindowViewModelTests
 
     private static SettingsWindowViewModel CreateViewModel(ISettingsService settingsService)
     {
-        return new SettingsWindowViewModel(settingsService, new LocalizationService(settingsService));
+        return new SettingsWindowViewModel(settingsService, new LocalizationService(settingsService), new StubThemeService());
+    }
+
+    private sealed class StubThemeService : IThemeService
+    {
+        public AppTheme Current => AppTheme.Light;
+
+        public event EventHandler<AppTheme>? ThemeChanged;
+
+        public void ApplyInitial() => ThemeChanged?.Invoke(this, Current);
+
+        public void Apply(AppTheme theme)
+        {
+        }
+
+        public void Toggle()
+        {
+        }
     }
 }

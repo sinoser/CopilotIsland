@@ -9,6 +9,7 @@ namespace CopilotIsland.App.Services;
 public sealed class SettingsWindowService(
     ISettingsService settingsService,
     ILocalizationService localizationService,
+    IThemeService themeService,
     ILogger<SettingsWindowService> logger) : ISettingsWindowService
 {
     private SettingsWindow? window;
@@ -33,7 +34,9 @@ public sealed class SettingsWindowService(
             return;
         }
 
-        window = new SettingsWindow(new SettingsWindowViewModel(settingsService, localizationService));
+        window = new SettingsWindow(
+            new SettingsWindowViewModel(settingsService, localizationService, themeService),
+            themeService);
         window.Closed += (_, _) => window = null;
         window.Show();
         window.Activate();

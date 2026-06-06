@@ -120,8 +120,26 @@ public sealed class ApplicationHostServiceTests
             settingsService,
             soundService ?? new RecordingIslandSoundService(),
             settingsWindow ?? new RecordingSettingsWindowService(),
+            new StubThemeService(),
             configuration ?? new ConfigurationBuilder().Build(),
             NullLogger<ApplicationHostService>.Instance);
+    }
+
+    private sealed class StubThemeService : IThemeService
+    {
+        public AppTheme Current => AppTheme.Light;
+
+        public event EventHandler<AppTheme>? ThemeChanged;
+
+        public void ApplyInitial() => ThemeChanged?.Invoke(this, Current);
+
+        public void Apply(AppTheme theme)
+        {
+        }
+
+        public void Toggle()
+        {
+        }
     }
 
     private sealed class FixedIslandStateService(IslandViewState state) : IIslandStateService

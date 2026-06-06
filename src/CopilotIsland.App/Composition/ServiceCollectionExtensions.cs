@@ -34,6 +34,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IOverlayPlacementService, OverlayPlacementService>();
         services.AddSingleton<ISettingsService, SettingsService>();
         services.AddSingleton<ILocalizationService, LocalizationService>();
+        services.AddSingleton<IThemeResourceApplier, ThemeResourceApplier>();
+        services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton<IIslandSoundService, IslandSoundService>();
         services.AddSingleton<OverlayWindowService>();
         services.AddSingleton<IOverlayWindowService>(provider => provider.GetRequiredService<OverlayWindowService>());

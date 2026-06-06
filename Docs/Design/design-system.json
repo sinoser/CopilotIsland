@@ -1,0 +1,165 @@
+{
+  "designSystem": {
+    "name": "CopilotIsland UI Design System",
+    "version": "1.0.0",
+    "description": "基于 copy-creator 的现代化设计系统，适用于 WPF 应用程序",
+    "colors": {
+      "light": {
+        "primary": {
+          "bg": "#F2F2F7",
+          "card": "#FFFFFF",
+          "cardHover": "#F2F2F7",
+          "text": "#1C1C1E",
+          "textSecondary": "#8E8E93",
+          "textTertiary": "#C7C7CC",
+          "separator": "rgba(0, 0, 0, 0.08)",
+          "accent": "#007AFF",
+          "accentBg": "rgba(0, 122, 255, 0.1)",
+          "danger": "#FF3B30"
+        },
+        "sidebar": {
+          "bg": "rgba(242, 242, 247, 0.88)",
+          "border": "rgba(0, 0, 0, 0.06)",
+          "navItemColor": "rgba(60, 60, 67, 0.5)",
+          "navItemHoverBg": "rgba(0, 0, 0, 0.04)",
+          "navItemHoverColor": "rgba(60, 60, 67, 0.85)",
+          "navItemActiveBg": "rgba(0, 0, 0, 0.06)",
+          "navItemActiveColor": "rgba(60, 60, 67, 0.9)"
+        },
+        "panel": {
+          "bg": "rgba(255, 255, 255, 0.90)",
+          "headerBg": "rgba(255, 255, 255, 0.5)"
+        },
+        "buttons": {
+          "bg": "rgba(0, 0, 0, 0.06)",
+          "color": "rgba(60, 60, 67, 0.7)",
+          "hoverBg": "rgba(0, 0, 0, 0.1)",
+          "hoverColor": "rgba(60, 60, 67, 0.9)",
+          "activeBg": "rgba(0, 0, 0, 0.08)",
+          "activeColor": "rgba(60, 60, 67, 0.9)"
+        },
+        "input": {
+          "bg": "rgba(0, 0, 0, 0.04)",
+          "focusBg": "rgba(0, 0, 0, 0.02)",
+          "border": "rgba(0, 0, 0, 0.08)",
+          "focusBorder": "rgba(0, 0, 0, 0.25)"
+        },
+        "card": {
+          "bg": "rgba(255, 255, 255, 0.7)",
+          "border": "rgba(0, 0, 0, 0.04)",
+          "hoverBg": "rgba(255, 255, 255, 0.9)",
+          "innerBg": "rgba(255, 255, 255, 0.78)",
+          "outerBg": "rgba(0, 0, 0, 0.06)"
+        }
+      },
+      "dark": {
+        "primary": {
+          "bg": "#000000",
+          "card": "rgba(255, 255, 255, 0.06)",
+          "cardHover": "rgba(255, 255, 255, 0.1)",
+          "text": "#FFFFFF",
+          "textSecondary": "#A1A1A6",
+          "textTertiary": "#48484A",
+          "separator": "rgba(255, 255, 255, 0.08)",
+          "accent": "#007AFF",
+          "accentBg": "rgba(0, 122, 255, 0.1)",
+          "danger": "#FF453A"
+        },
+        "sidebar": {
+          "bg": "rgba(30, 30, 30, 0.78)",
+          "border": "rgba(255, 255, 255, 0.06)",
+          "navItemColor": "rgba(255, 255, 255, 0.4)",
+          "navItemHoverBg": "rgba(255, 255, 255, 0.06)",
+          "navItemHoverColor": "rgba(255, 255, 255, 0.8)",
+          "navItemActiveBg": "rgba(255, 255, 255, 0.1)",
+          "navItemActiveColor": "rgba(255, 255, 255, 0.9)"
+        },
+        "panel": {
+          "bg": "rgba(30, 30, 30, 0.82)",
+          "headerBg": "transparent"
+        },
+        "buttons": {
+          "bg": "rgba(255, 255, 255, 0.08)",
+          "color": "rgba(255, 255, 255, 0.6)",
+          "hoverBg": "rgba(255, 255, 255, 0.14)",
+          "hoverColor": "rgba(255, 255, 255, 0.9)",
+          "activeBg": "rgba(255, 255, 255, 0.12)",
+          "activeColor": "rgba(255, 255, 255, 0.9)"
+        },
+        "input": {
+          "bg": "rgba(255, 255, 255, 0.06)",
+          "focusBg": "rgba(255, 255, 255, 0.04)",
+          "border": "rgba(255, 255, 255, 0.06)",
+          "focusBorder": "rgba(255, 255, 255, 0.4)"
+        },
+        "card": {
+          "bg": "rgba(255, 255, 255, 0.05)",
+          "border": "rgba(255, 255, 255, 0.06)",
+          "hoverBg": "rgba(255, 255, 255, 0.1)",
+          "innerBg": "rgba(255, 255, 255, 0.05)",
+          "outerBg": "rgba(255, 255, 255, 0.04)"
+        }
+      }
+    },
+    "borderRadius": {
+      "small": 6,
+      "default": 8,
+      "medium": 10,
+      "large": 12,
+      "xlarge": 16,
+      "xxlarge": 20,
+      "rounded": 24
+    },
+    "spacing": {
+      "xs": 4,
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "xl": 20,
+      "xxl": 24,
+      "xxxl": 32
+    },
+    "typography": {
+      "fontFamily": {
+        "default": "Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif",
+        "mono": "Cascadia Code, Consolas, Courier New, monospace",
+        "brand": "Segoe UI Black, Segoe UI Semibold, sans-serif"
+      },
+      "fontSize": {
+        "xs": 10.5,
+        "sm": 12,
+        "base": 14,
+        "md": 15,
+        "lg": 17,
+        "xl": 20,
+        "xxl": 24
+      },
+      "fontWeight": {
+        "light": 300,
+        "normal": 400,
+        "medium": 500,
+        "semibold": 600,
+        "bold": 700,
+        "black": 800
+      }
+    },
+    "shadows": {
+      "sm": "0 1px 3px rgba(0,0,0,0.08)",
+      "md": "0 4px 12px rgba(0,0,0,0.12)",
+      "lg": "0 8px 30px rgba(0,0,0,0.15)",
+      "xl": "0 20px 60px rgba(0,0,0,0.25)",
+      "inner": "0 0.5px 0 0 rgba(255,255,255,0.35) inset",
+      "innerDark": "0 0.5px 0 0 rgba(255,255,255,0.05) inset"
+    },
+    "transitions": {
+      "fast": "0.15s ease",
+      "default": "0.2s ease",
+      "slow": "0.3s ease",
+      "spring": "0.4s cubic-bezier(0.34, 1.56, 0.64, 1)"
+    },
+    "backdropBlur": {
+      "light": "blur(40px) saturate(180%)",
+      "heavy": "blur(60px) saturate(180%)"
+    }
+  }
+}

@@ -1,0 +1,224 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:System.Windows.Controls;assembly=PresentationFramework"
+                    xmlns:primitives="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework">
+
+    <!-- ====================================================================
+         copy-creator 风格侧边栏 / 导航（设置窗口）
+         语义画刷一律 DynamicResource，支持运行时换肤。
+         IsNavCollapsed / SidebarWidth 为承载窗口上的依赖属性，模板经
+         RelativeSource AncestorType=Window 绑定。
+         ==================================================================== -->
+
+    <FontFamily x:Key="SettingsIconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- 底部 Footer 项（主题切换 / 保存）：图标容器 + 标签 -->
+    <Style x:Key="SettingsFooterItem" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,2,0,0" />
+        <Setter Property="Foreground" Value="{DynamicResource NavItemColorBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{StaticResource CornerRadiusXs}"
+                            Padding="6,5">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="26"
+                                    Height="26"
+                                    CornerRadius="7"
+                                    Background="{DynamicResource NavIconBgBrush}">
+                                <TextBlock x:Name="Glyph"
+                                           Text="{TemplateBinding Tag}"
+                                           FontFamily="{StaticResource SettingsIconFont}"
+                                           FontSize="14"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource NavIconFgBrush}" />
+                            </Border>
+                            <ContentPresenter x:Name="Label"
+                                              Margin="10,0,0,0"
+                                              VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource NavItemHoverBgBrush}" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsNavCollapsed, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True">
+                            <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Root" Property="HorizontalAlignment" Value="Center" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 导航项（每个分区 = 一个 TabItem）-->
+    <Style x:Key="SettingsNavItem" TargetType="TabItem">
+        <Setter Property="Foreground" Value="{DynamicResource NavItemColorBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Grid>
+                        <Border x:Name="Accent"
+                                Width="3"
+                                Height="18"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                CornerRadius="1.5"
+                                Background="{DynamicResource AccentBrush}"
+                                Visibility="Collapsed" />
+                        <Border x:Name="NavItem"
+                                Background="Transparent"
+                                CornerRadius="{StaticResource CornerRadiusSm}"
+                                Padding="9,7"
+                                Margin="6,0,8,0">
+                            <StackPanel x:Name="Row" Orientation="Horizontal">
+                                <Border x:Name="IconBox"
+                                        Width="28"
+                                        Height="28"
+                                        CornerRadius="{StaticResource CornerRadiusSm}"
+                                        Background="{DynamicResource NavIconBgBrush}">
+                                    <TextBlock x:Name="Glyph"
+                                               Text="{TemplateBinding Tag}"
+                                               FontFamily="{StaticResource SettingsIconFont}"
+                                               FontSize="15"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource NavIconFgBrush}" />
+                                </Border>
+                                <ContentPresenter x:Name="Label"
+                                                  ContentSource="Header"
+                                                  RecognizesAccessKey="True"
+                                                  Margin="10,0,0,0"
+                                                  VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="NavItem" Property="Background" Value="{DynamicResource NavItemActiveBgBrush}" />
+                            <Setter TargetName="IconBox" Property="Background" Value="{DynamicResource NavIconActiveBgBrush}" />
+                            <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource NavIconActiveFgBrush}" />
+                            <Setter TargetName="Accent" Property="Visibility" Value="Visible" />
+                            <Setter Property="Foreground" Value="{DynamicResource NavItemActiveColorBrush}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsSelected" Value="False" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="NavItem" Property="Background" Value="{DynamicResource NavItemHoverBgBrush}" />
+                        </MultiTrigger>
+                        <DataTrigger Binding="{Binding IsNavCollapsed, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True">
+                            <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Row" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="Accent" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 侧边栏 TabControl（Header / Nav / Footer / Resize）-->
+    <Style x:Key="SettingsSidebarTabControl" TargetType="TabControl">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="TabStripPlacement" Value="Left" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource SettingsNavItem}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid Background="{DynamicResource BgPrimaryBrush}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 侧边栏 -->
+                        <Border Grid.Column="0"
+                                Width="{Binding SidebarWidth, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                Background="{DynamicResource SidebarBgBrush}"
+                                BorderBrush="{DynamicResource SidebarBorderBrush}"
+                                BorderThickness="0,0,1,0">
+                            <StackPanel Margin="10,14,10,10">
+                                <!-- Header -->
+                                <StackPanel Orientation="Horizontal" Margin="2,0,0,14">
+                                    <Border Width="28"
+                                            Height="28"
+                                            CornerRadius="{StaticResource CornerRadiusSm}"
+                                            Background="{DynamicResource AccentBrush}">
+                                        <TextBlock Text="CI"
+                                                   FontSize="13"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock x:Name="Brand"
+                                               Text="CopilotIsland"
+                                               Margin="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+
+                                <!-- Nav -->
+                                <TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1" Margin="0,0,0,4" />
+
+                                <!-- Footer -->
+                                <Border Height="1" Margin="0,4,0,6" Background="{DynamicResource SeparatorBrush}" />
+                                <Button Style="{StaticResource SettingsFooterItem}"
+                                        Command="{Binding ToggleThemeCommand}"
+                                        Tag="{Binding ThemeToggleGlyph}"
+                                        ToolTip="{Binding ThemeToggleTooltip}"
+                                        Content="{Binding ThemeToggleLabel}" />
+                                <Button Style="{StaticResource SettingsFooterItem}"
+                                        Command="{Binding SaveCommand}"
+                                        Tag="&#xE74E;"
+                                        Foreground="{DynamicResource AccentBrush}"
+                                        ToolTip="{Binding Text[Save], Mode=OneWay}"
+                                        Content="{Binding Text[Save], Mode=OneWay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Resize handle（右缘 12px，DragDelta 冒泡到窗口处理）-->
+                        <Thumb x:Name="SidebarResizeThumb"
+                               Grid.Column="0"
+                               Width="12"
+                               HorizontalAlignment="Right"
+                               Cursor="SizeWE"
+                               Background="Transparent">
+                            <Thumb.Template>
+                                <ControlTemplate TargetType="Thumb">
+                                    <Border Background="Transparent" />
+                                </ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+
+                        <!-- 内容区 -->
+                        <Border Grid.Column="1" Background="{DynamicResource BgPrimaryBrush}">
+                            <ContentPresenter x:Name="PART_SelectedContentHost"
+                                              ContentSource="SelectedContent" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsNavCollapsed, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True">
+                            <Setter TargetName="Brand" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

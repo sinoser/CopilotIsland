@@ -4,9 +4,16 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Themes/Tokens.xaml" />
+                <ResourceDictionary Source="Resources/Themes/Light.xaml" />
                 <ResourceDictionary Source="Resources/Styles/IslandTokens.xaml" />
                 <ResourceDictionary Source="Resources/Styles/IslandAnimations.xaml" />
                 <ResourceDictionary Source="Resources/Styles/IslandTemplates.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Buttons.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Cards.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Inputs.xaml" />
+                <ResourceDictionary Source="Resources/Styles/DataGrids.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Sidebar.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

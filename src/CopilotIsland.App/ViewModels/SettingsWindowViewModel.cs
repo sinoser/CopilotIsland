@@ -21,6 +21,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject, IDisposa
 
     private readonly ISettingsService settingsService;
     private readonly ILocalizationService localizationService;
+    private readonly IThemeService themeService;
     private readonly SynchronizationContext? viewContext;
 
     [ObservableProperty]
@@ -35,10 +36,11 @@ public sealed partial class SettingsWindowViewModel : ObservableObject, IDisposa
     [ObservableProperty]
     private RemoteHostEditorRowViewModel? selectedRemoteHost;
 
-    public SettingsWindowViewModel(ISettingsService settingsService, ILocalizationService localizationService)
+    public SettingsWindowViewModel(ISettingsService settingsService, ILocalizationService localizationService, IThemeService themeService)
     {
         this.settingsService = settingsService;
         this.localizationService = localizationService;
+        this.themeService = themeService;
         viewContext = SynchronizationContext.Current;
         settings = settingsService.Current;
         Text = new LocalizedTextViewModel(localizationService);
@@ -79,6 +81,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject, IDisposa
         CustomClis.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CustomCliCount));
         RefreshLanguageChoices();
         localizationService.LanguageChanged += OnLanguageChanged;
+        themeService.ThemeChanged += OnThemeChanged;
     }
 
     public LocalizedTextViewModel Text { get; }
@@ -132,6 +135,16 @@ public sealed partial class SettingsWindowViewModel : ObservableObject, IDisposa
 
     public string SupportedCustomFormatsText =>
         localizationService.Format(AppText.SupportedCustomFormats, CustomCliFormatOptions.Count);
+
+    public string ThemeToggleGlyph => themeService.Current == AppTheme.Dark ? "\uE706" : "\uE708";
+
+    public string ThemeToggleLabel =>
+        themeService.Current == AppTheme.Dark ? Text[nameof(AppText.ThemeLight)] : Text[nameof(AppText.ThemeDark)];
+
+    public string ThemeToggleTooltip => ThemeToggleLabel;
+
+    [RelayCommand]
+    private void ToggleTheme() => themeService.Toggle();
 
     [RelayCommand]
     private void AddRemoteHost()
@@ -212,7 +225,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject, IDisposa
 
         Settings = settingsService.Update(current => current with
         {
-            General = General.ToSettings(localizationService),
+            General = General.ToSettings(localizationService) with { Theme = current.General.Theme },
             Behavior = Behavior.ToSettings(),
             Display = Display.ToSettings(),
             Sound = Sound.ToSettings(),
@@ -267,6 +280,18 @@ public sealed partial class SettingsWindowViewModel : ObservableObject, IDisposa
             Text.Refresh();
             RefreshLanguageChoices();
             OnPropertyChanged(nameof(SupportedCustomFormatsText));
+            OnPropertyChanged(nameof(ThemeToggleLabel));
+            OnPropertyChanged(nameof(ThemeToggleTooltip));
+        });
+    }
+
+    private void OnThemeChanged(object? sender, AppTheme theme)
+    {
+        RunOnViewContext(() =>
+        {
+            OnPropertyChanged(nameof(ThemeToggleGlyph));
+            OnPropertyChanged(nameof(ThemeToggleLabel));
+            OnPropertyChanged(nameof(ThemeToggleTooltip));
         });
     }
 
@@ -293,6 +318,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject, IDisposa
     public void Dispose()
     {
         localizationService.LanguageChanged -= OnLanguageChanged;
+        themeService.ThemeChanged -= OnThemeChanged;
     }
 
     private static string TrimOrDefault(string value, string fallback)

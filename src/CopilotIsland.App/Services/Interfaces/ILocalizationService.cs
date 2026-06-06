@@ -158,6 +158,8 @@ public enum AppText
     ApprovalDeny,
     CustomCliDefaultName,
     RemoteHostDefaultName,
+    ThemeLight,
+    ThemeDark,
 }
 
 public sealed record LanguageChoice(string Value, string DisplayName);

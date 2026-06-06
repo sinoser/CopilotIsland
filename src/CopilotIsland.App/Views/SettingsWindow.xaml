@@ -9,246 +9,18 @@
         MinHeight="620"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
-        Background="#FF08090A"
-        Foreground="{StaticResource IslandTextBrush}"
+        Background="{DynamicResource BgPrimaryBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
         FontFamily="Segoe UI"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
     <Window.Resources>
         <views:BindingProxy x:Key="SettingsViewModelProxy" Data="{Binding}" />
-        <SolidColorBrush x:Key="SettingsSurfaceBrush" Color="#FF0D0E10" />
-        <SolidColorBrush x:Key="SettingsSidebarBrush" Color="#FF111215" />
-        <SolidColorBrush x:Key="SettingsSectionBrush" Color="#FF15171A" />
-        <SolidColorBrush x:Key="SettingsSectionAltBrush" Color="#FF1A1C20" />
-        <SolidColorBrush x:Key="SettingsInputBrush" Color="#FF0F1012" />
-        <SolidColorBrush x:Key="SettingsBorderBrush" Color="#24FFFFFF" />
-        <SolidColorBrush x:Key="SettingsSelectedBrush" Color="#2466FF80" />
-
-        <Style x:Key="SettingsActionButton" BasedOn="{StaticResource PromptButtonStyle}" TargetType="Button">
-            <Setter Property="MinWidth" Value="86" />
-            <Setter Property="Height" Value="30" />
-            <Setter Property="Margin" Value="8,0,0,0" />
-        </Style>
-        <Style x:Key="SettingsPrimaryButton" BasedOn="{StaticResource SettingsActionButton}" TargetType="Button">
-            <Setter Property="Background" Value="#2A66FF80" />
-            <Setter Property="Foreground" Value="{StaticResource IslandGreenBrush}" />
-        </Style>
-
-        <Style x:Key="SettingsPageTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="24" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
-            <Setter Property="Margin" Value="0,0,0,4" />
-        </Style>
-        <Style x:Key="SettingsPageSubtitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{StaticResource IslandMutedTextBrush}" />
-            <Setter Property="Margin" Value="0,0,0,22" />
-        </Style>
-        <Style x:Key="SettingsSectionCard" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource SettingsSectionBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="18" />
-            <Setter Property="Margin" Value="0,0,0,16" />
-        </Style>
-        <Style x:Key="SettingsSectionTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource IslandGreenBrush}" />
-            <Setter Property="Margin" Value="0,0,0,14" />
-        </Style>
-        <Style x:Key="SettingsLabelText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{StaticResource IslandMutedTextBrush}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Margin" Value="0,0,18,10" />
-        </Style>
-        <Style x:Key="SettingsValueText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Margin" Value="0,0,0,10" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        </Style>
-        <Style x:Key="SettingsTextBox" TargetType="TextBox">
-            <Setter Property="FontFamily" Value="{StaticResource IslandMonoFont}" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
-            <Setter Property="Background" Value="{StaticResource SettingsInputBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="8,6" />
-            <Setter Property="Margin" Value="0,0,0,10" />
-        </Style>
-        <Style x:Key="SettingsComboBox" TargetType="ComboBox">
-            <Setter Property="FontFamily" Value="{StaticResource IslandMonoFont}" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
-            <Setter Property="Background" Value="{StaticResource SettingsInputBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="8,4" />
-            <Setter Property="Margin" Value="0,0,0,10" />
-        </Style>
-        <Style x:Key="SettingsCheckBox" TargetType="CheckBox">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
-            <Setter Property="Margin" Value="0,0,0,10" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style x:Key="SettingsColumnHeader" TargetType="DataGridColumnHeader">
-            <Setter Property="FontFamily" Value="{StaticResource IslandMonoFont}" />
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{StaticResource IslandDimTextBrush}" />
-            <Setter Property="Background" Value="#FF111316" />
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsBorderBrush}" />
-            <Setter Property="Padding" Value="10,8" />
-        </Style>
-        <Style x:Key="SettingsCell" TargetType="DataGridCell">
-            <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="#18FFFFFF" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="Padding" Value="6" />
-        </Style>
-        <Style x:Key="SettingsDataGrid" TargetType="DataGrid">
-            <Setter Property="AutoGenerateColumns" Value="False" />
-            <Setter Property="CanUserAddRows" Value="False" />
-            <Setter Property="CanUserDeleteRows" Value="False" />
-            <Setter Property="HeadersVisibility" Value="Column" />
-            <Setter Property="GridLinesVisibility" Value="None" />
-            <Setter Property="RowHeaderWidth" Value="0" />
-            <Setter Property="Background" Value="{StaticResource SettingsInputBrush}" />
-            <Setter Property="RowBackground" Value="{StaticResource SettingsInputBrush}" />
-            <Setter Property="AlternatingRowBackground" Value="#FF15171A" />
-            <Setter Property="Foreground" Value="{StaticResource IslandTextBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="ColumnHeaderStyle" Value="{StaticResource SettingsColumnHeader}" />
-            <Setter Property="CellStyle" Value="{StaticResource SettingsCell}" />
-        </Style>
-
-        <Style x:Key="SettingsSidebarTabControl" TargetType="TabControl">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="TabStripPlacement" Value="Left" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabControl">
-                        <Grid Background="{StaticResource SettingsSurfaceBrush}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <Border Grid.Column="0"
-                                    Background="{StaticResource SettingsSidebarBrush}"
-                                    BorderBrush="#18FFFFFF"
-                                    BorderThickness="0,0,1,0"
-                                    Padding="18">
-                                <DockPanel LastChildFill="True">
-                                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18">
-                                        <TextBlock Text="CopilotIsland"
-                                                   FontSize="20"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{StaticResource IslandTextBrush}" />
-                                        <TextBlock Text="{Binding Text[SettingsSidebarTitle], Mode=OneWay}"
-                                                   Margin="0,3,0,0"
-                                                   FontSize="12"
-                                                   Foreground="{StaticResource IslandDimTextBrush}" />
-                                        <Button Content="{Binding Text[Save], Mode=OneWay}"
-                                                Command="{Binding SaveCommand}"
-                                                HorizontalAlignment="Left"
-                                                Margin="0,14,0,0"
-                                                Style="{StaticResource SettingsPrimaryButton}" />
-                                    </StackPanel>
-
-                                    <Border DockPanel.Dock="Bottom"
-                                            Margin="0,18,0,0"
-                                            Padding="12"
-                                            Background="#12000000"
-                                            BorderBrush="#18FFFFFF"
-                                            BorderThickness="1"
-                                            CornerRadius="8">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Text[HookSources], Mode=OneWay}"
-                                                       FontSize="11"
-                                                       Foreground="{StaticResource IslandDimTextBrush}" />
-                                            <TextBlock FontFamily="{StaticResource IslandMonoFont}"
-                                                       FontSize="18"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{StaticResource IslandGreenBrush}">
-                                                <Run Text="{Binding EnabledProviderSourceCount, Mode=OneWay}" />
-                                                <Run Text=" / " />
-                                                <Run Text="{Binding ProviderSourceCount, Mode=OneWay}" />
-                                            </TextBlock>
-                                            <TextBlock Margin="0,8,0,0"
-                                                       Text="{Binding Text[CustomClis], Mode=OneWay}"
-                                                       FontSize="11"
-                                                       Foreground="{StaticResource IslandDimTextBrush}" />
-                                            <TextBlock Text="{Binding CustomCliCount, Mode=OneWay}"
-                                                       FontFamily="{StaticResource IslandMonoFont}"
-                                                       FontSize="18"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{StaticResource IslandBlueBrush}" />
-                                        </StackPanel>
-                                    </Border>
-
-                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                        <TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1" />
-                                    </ScrollViewer>
-                                </DockPanel>
-                            </Border>
-
-                            <Border Grid.Column="1" Background="{StaticResource SettingsSurfaceBrush}">
-                                <ContentPresenter x:Name="PART_SelectedContentHost"
-                                                  Margin="0"
-                                                  ContentSource="SelectedContent" />
-                            </Border>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="{StaticResource IslandMutedTextBrush}" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Padding" Value="12,10" />
-            <Setter Property="Margin" Value="0,0,0,4" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="NavItem"
-                                Background="Transparent"
-                                CornerRadius="8"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter ContentSource="Header"
-                                              RecognizesAccessKey="True"
-                                              VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="NavItem" Property="Background" Value="{StaticResource SettingsSelectedBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource IslandGreenBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="NavItem" Property="Background" Value="#16FFFFFF" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </Window.Resources>
 
-    <Grid Background="{StaticResource SettingsSurfaceBrush}">
-        <TabControl Style="{StaticResource SettingsSidebarTabControl}">
-        <TabItem Header="{Binding Text[Summary], Mode=OneWay}">
+    <Grid x:Name="RootGrid">
+        <TabControl x:Name="SettingsTabs" Style="{StaticResource SettingsSidebarTabControl}">
+        <TabItem Header="{Binding Text[Summary], Mode=OneWay}" Tag="&#xE80F;">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
                     <TextBlock Text="{Binding Text[SettingsOverview], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
@@ -325,7 +97,7 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="{Binding Text[General], Mode=OneWay}">
+        <TabItem Header="{Binding Text[General], Mode=OneWay}" Tag="&#xE713;">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
                     <TextBlock Text="{Binding Text[General], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
@@ -366,7 +138,7 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="{Binding Text[Behavior], Mode=OneWay}">
+        <TabItem Header="{Binding Text[Behavior], Mode=OneWay}" Tag="&#xE945;">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
                     <TextBlock Text="{Binding Text[Behavior], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
@@ -449,7 +221,7 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="{Binding Text[Display], Mode=OneWay}">
+        <TabItem Header="{Binding Text[Display], Mode=OneWay}" Tag="&#xE7F4;">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
                     <TextBlock Text="{Binding Text[Display], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
@@ -501,7 +273,7 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="{Binding Text[Sound], Mode=OneWay}">
+        <TabItem Header="{Binding Text[Sound], Mode=OneWay}" Tag="&#xE767;">
             <Grid Margin="26,26,26,20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -557,7 +329,7 @@
             </Grid>
         </TabItem>
 
-        <TabItem Header="{Binding Text[Keys], Mode=OneWay}">
+        <TabItem Header="{Binding Text[Keys], Mode=OneWay}" Tag="&#xE765;">
             <Grid Margin="26,26,26,20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -579,7 +351,7 @@
             </Grid>
         </TabItem>
 
-        <TabItem Header="{Binding Text[Remote], Mode=OneWay}">
+        <TabItem Header="{Binding Text[Remote], Mode=OneWay}" Tag="&#xE839;">
             <Grid Margin="26,26,26,20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -626,7 +398,7 @@
             </Grid>
         </TabItem>
 
-        <TabItem Header="{Binding Text[Buddy], Mode=OneWay}">
+        <TabItem Header="{Binding Text[Buddy], Mode=OneWay}" Tag="&#xE772;">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
                     <TextBlock Text="{Binding Text[Buddy], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
@@ -664,7 +436,7 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="{Binding Text[Updates], Mode=OneWay}">
+        <TabItem Header="{Binding Text[Updates], Mode=OneWay}" Tag="&#xE777;">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="26,26,26,20">
                     <TextBlock Text="{Binding Text[Updates], Mode=OneWay}" Style="{StaticResource SettingsPageTitle}" />
@@ -696,7 +468,7 @@
             </ScrollViewer>
         </TabItem>
 
-        <TabItem Header="{Binding Text[Hooks], Mode=OneWay}">
+        <TabItem Header="{Binding Text[Hooks], Mode=OneWay}" Tag="&#xE71B;">
             <Grid Margin="26,26,26,20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -745,7 +517,7 @@
                 <Grid Grid.Row="5" Margin="0,12,0,0">
                     <TextBlock Text="{Binding SupportedCustomFormatsText}"
                                FontSize="11"
-                               Foreground="{StaticResource IslandDimTextBrush}"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
                                VerticalAlignment="Center" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Content="{Binding Text[Add], Mode=OneWay}" Command="{Binding AddCustomCliCommand}" Style="{StaticResource SettingsActionButton}" />
@@ -757,4 +529,3 @@
         </TabControl>
     </Grid>
 </Window>
-
